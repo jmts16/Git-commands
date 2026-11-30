@@ -1750,6 +1750,872 @@ SUMÁRIO
 * As ferramentas de *merge* facilitam a resolução;
 * Previna conflitos efetuando *pull* frequentemente e comunicando;
 
+
+========================================================================================================================================================================================
+REPOSITÓRIOS REMOTOS
+
+Um remoto é uma referência a um repositório hospedado noutro sítio (como GitHub, GitLab, ou Bitbucket).
+
+   Your Computer                    Server (GitHub)
+   ┌─────────────────┐             ┌─────────────────┐
+   │  Local Repo     │ ←──────────→│  Remote Repo    │
+   │  .git/          │             │  origin/        │
+   │  - Your commits │   push/pull │  - All commits  │
+   │  - Your branches│             │  - All branches │
+   └─────────────────┘             └─────────────────┘
+
+Ao clonar um repositório, o Git cria automaticamente um repositório remoto chamado "origin":
+   
+   $ git clone https://github.com/user/repo.git
+   $ cd repo
+   
+   $ git remote -v
+   # origin  https://github.com/user/repo.git (fetch)
+   # origin  https://github.com/user/repo.git (push)
+
+"origin" é apenas uma convenção — o nome predefinido para o repositório remoto principal.
+
+#####################################################################################
+GERIR REPOSITÓRIOS REMOTOS
+
+>Ver Repositórios Remotos
+
+   # Listar nomes dos repositórios remotos
+   $ git remote
+   
+   # Listar com URLs
+   $ git remote -v
+   
+   # Mostrar informações detalhadas
+   $ git remote show origin
+
+>Adicionar um Repositório Remoto
+
+   $ git remote add upstream https://github.com/original/repo.git
+
+   Agora tem dois repositórios remotos:
+   
+   * origin - O seu *fork*
+   * upstream - O repositório original
+
+>Renomear um Repositório Remoto
+
+   $ git remote rename origin github
+
+>Alterar o URL de um Repositório Remoto
+
+   $ git remote set-url origin git@github.com:user/repo.git
+
+>Remover um Repositório Remoto
+
+   $ git remote remove upstream
+
+#####################################################################################
+REMOTE TRACKING BRANCHES
+
+Ao efetuar um *fetch* a partir de um repositório remoto, o Git cria branches de acompanhamento remoto (*remote-tracking branches*):
+
+   Ramos locais:                Ramos de acompanhamento remoto:
+   main                         origin/main
+   feature                      origin/feature
+                                origin/develop
+
+Os ramos de acompanhamento remoto (como o `origin/main`) são referências apenas de leitura que indicam a posição em que os ramos remotos se encontravam na última vez que realizou um *fetch*.
+
+>Visualizar Ramos de Acompanhamento Remoto
+
+   # Todos os ramos, incluindo os de acompanhamento remoto
+   $ git branch -a
+
+   # Apenas os ramos de acompanhamento remoto
+   $ git branch -r
+
+   OUTPUT:
+
+   * main
+   feature
+   remotes/origin/HEAD -> origin/main
+   remotes/origin/main
+   remotes/origin/develop
+
+
+#####################################################################################
+COMPREENDER URLS REMOTOS
+
+>URLs HTTPS
+
+   https://github.com/username/repository.git
+
+* Funcionam através de firewalls
+* Requerem nome de utilizador/palavra-passe ou um token
+* Mais fáceis de configurar
+
+>URLs SSH
+
+   git@github.com:username/repository.git
+
+* Requerem a configuração de uma chave SSH
+* Não solicitam palavra-passe após a configuração
+* Mais seguros
+
+>Alternar entre Protocolos
+   
+   # Verificar o URL atual
+   $ git remote -v
+   
+   # Mudar para SSH
+   $ git remote set-url origin git@github.com:user/repo.git
+   
+   # Mudar para HTTPS
+   $ git remote set-url origin https://github.com/user/repo.git
+
+#####################################################################################
+MÚLTIPLOS REMOTOS
+
+É possível ter múltiplos remotos para diferentes finalidades:
+
+   # O seu fork
+   $ git remote add origin git@github.com:you/project.git
+   
+   # Projeto original (para obter atualizações)
+   $ git remote add upstream git@github.com:org/project.git
+   
+   # Servidor de produção
+   $ git remote add production ssh://deploy@server.com/var/git/project.git
+
+>Nomes comuns para remotos:
+
+* origin - O seu remoto principal (o seu fork)
+* upstream - O projeto original a partir do qual criou o fork
+* production - Servidor de produção
+* staging - Servidor de pré-produção (staging)
+
+#####################################################################################
+O CICLO DE FETCH, PUSH E PULL
+
+   ┌──────────────────────┐
+   │    Remote Server     │
+   │    (e.g., GitHub)    │
+   └──────────────────────┘
+       ↑           ↓
+  push │           │ fetch
+       │           ↓
+   ┌──────────────────────┐
+   │   Your Local Repo    │
+   │                      │
+   │   origin/main ←────── fetched data
+   │   main ←────────────── your work
+   │                      │
+   └──────────────────────┘
+
+* fetch: Download alterações (não faz merge)
+* pull: Download + merge
+* push: Upload das suas alterações
+
+
+#####################################################################################
+CONFIGURAÇÃO DE REMOTOS
+
+As definições de remotos são armazenadas em .git/config:
+   
+   [remote "origin"]
+      url = git@github.com:user/repo.git
+      fetch = +refs/heads/*:refs/remotes/origin/*
+   
+   [remote "upstream"]
+      url = https://github.com/org/repo.git
+      fetch = +refs/heads/*:refs/remotes/upstream/*
+   
+   [branch "main"]
+      remote = origin
+      merge = refs/heads/main
+
+Pode editar isto diretamente ou utilizar o `git config`:
+
+   $ git config remote.origin.url
+   $ git config remote.origin.url "new-url"
+
+========================================================================================================================================================================================
+PUSHING E PULLING
+
+O *push* e o *pull* são a forma de sincronizar alterações entre o seu repositório local e repositórios remotos.
+
+GIT PUSH
+
+>O *push* envia os seus *commits* locais para um repositório remoto.
+
+   $ git push origin main
+
+>Push *branch* atual:
+
+   $ git push
+
+Se o seu *branch* estiver a acompanhar um *branch* remoto, isto efetua um *push* para a mesmo.
+
+>Push com *upstream*
+
+   $ git push -u origin feature
+   # ou
+   $ git push --set-upstream origin feature
+
+A *flag* -u:
+- Envia a *branch*
+- Configura o *tracking* (para que, futuramente, o `git push` e o `git pull` funcionem diretamente)
+
+>Push de todos os *branches*
+
+   $ git push --all origin
+
+>Push tags
+
+   # Enviar uma etiqueta específica
+   $ git push origin v1.0.0
+
+   # Enviar todas as etiquetas
+   $ git push origin --tags
+
+#####################################################################################
+O QUE ACONTECE AO FAZER PUSH
+   
+   Antes do push:
+   Local:    A ← B ← C ← D ← E  (main)
+                          ↑
+                        origin/main
+   
+   Remote:   A ← B ← C ← D      (main)
+   
+   Após push:
+   Local:    A ← B ← C ← D ← E  (main)
+                              ↑
+                            origin/main
+   
+   Remote:   A ← B ← C ← D ← E  (main)
+
+#####################################################################################
+REJEIÇÕES DE PUSH
+
+Se o repositório remoto contiver commits que tu não tens ao tentar fazer *push*:
+
+   ! [rejected]        main -> main (non-fast-forward)
+   error: failed to push some refs to 'origin'
+   hint: Updates were rejected because the tip of your current branch is behind
+   hint: its remote counterpart. Integrate the remote changes before pushing again.
+
+Soluções:
+
+# Opção 1: Fazer pull primeiro (recomendado)
+   $ git pull origin main
+   $ git push origin main
+
+# Opção 2: Forçar o push (PERIGOSO – reescreve o histórico)
+   $ git push --force origin main
+
+AVISO: Nunca force um push para *branches* partilhados, a menos que saiba exatamente o que está a fazer!
+
+#####################################################################################
+GIT PULL
+
+Pull faz download e integração de mudanças remotas.
+
+   $ git pull origin main
+
+Isto é equivalente a:
+
+   $ git fetch origin main
+   $ git merge origin/main
+
+>Pull *branch* corrente:
+
+   $ git pull
+   
+Se o *tracking* estiver configurado, efetua um *pull* a partir da *branch* remota seguida.
+
+>Pull com Rebase
+
+   $ git pull --rebase origin main
+
+Em vez de efetuar um *merge*, esta operação aplica as suas alterações sobre as alterações remotas (rebase). 
+Cria um histórico mais limpo.
+
+#####################################################################################
+O QUE ACONTECE QUANDO FAZ PULL
+
+Antes do pull:
+Local:    A ← B ← C ← D  (main)
+                   ↑
+                 origin/main
+
+Remote:   A ← B ← C ← E ← F  (main)
+
+
+Após pull (com merge):
+Local:    A ← B ← C ← D ← ← ← M  (main)
+                   \       /
+                    E ← F
+                        ↑
+                      origin/main
+
+
+Após pull --rebase:
+Local:    A ← B ← C ← E ← F ← D'  (main)
+                          ↑
+                        origin/main
+
+#####################################################################################
+O FLUXO DE PULL/PUSH
+
+Fluxo de trabalho diário típico:
+
+   # Início do dia: Obter as alterações mais recentes
+   $ git pull origin main
+   
+   # Efetuar as alterações
+   # ... editar ficheiros ...
+   
+   # Submeter o trabalho
+   $ git add .
+   $ git commit -m "Adicionar funcionalidade"
+   
+   # Antes de enviar, obter eventuais novas alterações
+   $ git pull origin main
+   
+   # Enviar as alterações
+   $ git push origin main
+
+#####################################################################################
+LIDAR COM CONFLITOS DE PUSH
+
+Quando não consegue fazer *push* porque o repositório remoto divergiu:
+
+>Abordagem de *Merge* (Predefinição)
+
+   $ git pull origin main   # *Fetch* + *Merge*
+   # Resolver quaisquer conflitos
+   $ git push origin main
+
+>Abordagem de *Rebase* (Histórico mais limpo)
+
+   $ git pull --rebase origin main
+   # Resolva eventuais conflitos
+   $ git rebase --continue  # Caso tenham ocorrido conflitos
+   $ git push origin main
+
+>*Push* Forçado (Utilize com cuidado!)
+
+   $ git push --force origin main
+   # ou, de forma mais segura:
+   $ git push --force-with-lease origin main
+
+O `--force-with-lease` apenas efetua um *force push* se mais ninguém tiver feito *push* desde a sua última operação de *fetch*.
+
+#####################################################################################
+OPÇÕES DE PUSH
+   
+   # Enviar (push) e definir a branch upstream
+   $ git push -u origin feature
+   
+   # Eliminar uma branch remota
+   $ git push origin --delete feature
+   
+   # Enviar todas as branches
+   $ git push --all
+   
+   # Enviar as tags
+   $ git push --tags
+   
+   # Forçar o envio (perigoso!)
+   $ git push --force
+   $ git push -f
+   
+   # Forçar o envio de forma mais segura
+   $ git push --force-with-lease
+   
+   # Dry-run (simulação)
+   $ git push --dry-run
+
+#####################################################################################
+OPÇÕES DE PULL
+
+   # Pull com rebase
+   $ git pull --rebase
+   
+   # Pull e guardar automaticamente as alterações locais
+   $ git pull --autostash
+   
+   # Pull de um repositório remoto/ramo específico
+   $ git pull origin feature
+   
+   # Pull de todos os repositórios remotos
+   $ git pull --all
+
+#####################################################################################
+CONFIGURAR COMPORTAMENTO PADRÃO
+
+>Set Push Default
+
+   # Push branch atual a branch remota correspondente
+   $ git config --global push.default current
+   
+   # Apenas efetuar push se o upstream estiver definido (predefinição)
+   $ git config --global push.default simple
+
+>Set Pull Default
+
+   # Fazer sempre rebase no pull
+   $ git config --global pull.rebase true
+
+   # Fazer sempre merge no pull (predefinição)
+   git config --global pull.rebase false
+
+
+========================================================================================================================================================================================
+FETCH VS PULL
+
+Compreender a diferença entre *fetch* e *pull* é crucial para trabalhar de forma eficaz com repositórios remotos:
+
+   git fetch	- Transfere alterações, mas não as integra
+   git pull	   - Transfere alterações E integra-as
+
+Portanto:
+   git pull = git fetch + git merge
+
+#####################################################################################
+GIT FETCH
+
+O `fetch` descarrega alterações remotas sem afetar o seu diretório de trabalho:
+
+   $ git fetch origin
+
+>O que o `fetch` faz:
+
+* Contacta o repositório remoto
+* Descarrega quaisquer novos *commits*
+* Atualiza os *branches* com seguimento remoto (por exemplo, `origin/main`)
+* NÃO altera os seus ramos locais
+* NÃO altera o seu diretório de trabalho
+
+   Antes do `fetch`:
+      Local main:      A ← B ← C
+      origin/main:     A ← B ← C
+      Remote main:     A ← B ← C ← D ← E
+   
+   Após `fetch`:
+      Local main:      A ← B ← C        (inalterado!)
+      origin/main:     A ← B ← C ← D ← E  (atualizado)
+      Remote main:     A ← B ← C ← D ← E
+
+>Porquê utilizar o Fetch? 
+* Seguro: Não compromete o seu trabalho atual
+* Pré-visualização: Vê o que mudou antes de integrar
+* Controlo: Decide quando e como integrar
+
+>Comandos Fetch
+   
+   # Obter todas as branches da origem
+   $ git fetch origin
+   
+   # Obter uma branch específica
+   $ git fetch origin main
+   
+   # Obter de todos os repositórios remotos
+   $ git fetch --all
+   
+   # Obter e remover referências a branches eliminadas
+   $ git fetch --prune
+   
+   # Obter tags
+   $ git fetch --tags
+
+>Após o Fetch
+
+- Veja o que foi obtido:
+
+   # Ver a diferença
+   $ git log main..origin/main
+   
+   # Ver que commits são novos
+   $ git log --oneline origin/main ^main
+   
+   # Ver as alterações
+   $ git diff main origin/main
+
+- Depois, integre quando estiver pronto:
+   
+   # Faça *merge* as alterações obtidas
+   $ git merge origin/main
+   
+   # Ou efetue um rebase
+   $ git rebase origin/main
+
+#####################################################################################
+GIT PULL
+
+Pull combina *fetch* e *merge* num só comando:
+
+   $ git pull origin main
+
+>O que o Pull faz
+
+* Obtém alterações do repositório remoto (tal como o `git fetch`)
+* Integra-as na sua ramificação atual (tal como o `git merge`)
+
+   Antes do pull:
+   Local main:      A ← B ← C
+   origin/main:     A ← B ← C
+   Remote main:     A ← B ← C ← D ← E
+   
+   Após pull (fetch + merge):
+   Local main:      A ← B ← C ← ← ← M
+                             \     /
+                              D ← E
+   origin/main:     A ← B ← C ← D ← E
+   Remote main:     A ← B ← C ← D ← E
+
+>Pull com Rebase
+
+   $ git pull --rebase origin main
+
+Em vez de efetuar um *merge*, aplica os seus *commits* locais por cima (rebase):
+
+   Após pull --rebase:
+   Local main:      A ← B ← C ← D ← E ← C'
+                                    ↑
+                                 origin/main
+   
+O seu *commit* C é reaplicado como C' após D e E.
+
+#####################################################################################
+QUANDO UTILIZAR CADA UM
+
+>Utilize o `fetch` quando:
+
+* Pretende ver o que foi alterado antes de integrar
+* Ainda não tem a certeza se quer integrar
+* Pretende integrar de uma forma específica (rebase ou merge)
+* Pretende comparar ramos (branches) antes de efetuar um merge
+* Está a trabalhar em algo sensível e não quer surpresas
+
+   $ git fetch origin
+   $ git log --oneline main..origin/main    # O que há de novo?
+   $ git diff main origin/main              # O que mudou?
+   # Parece bem; agora, efetue o merge
+   $ git merge origin/main
+
+>Utilize o `pull` quando:
+
+* Apenas pretende obter as alterações mais recentes rapidamente
+* Confia nas alterações remotas
+* Vai iniciar um novo trabalho e precisa de atualizar primeiro
+* O fluxo de trabalho é simples e não existem alterações locais por submeter (commit)
+
+   $ git pull origin main
+   # Concluído!
+
+#####################################################################################
+COMPARAR BRANCHES APÓS UM *FETCH*
+
+   # *Commits* no remoto que não tem localmente
+   $ git log main..origin/main
+   
+   # *Commits* que tem localmente, mas que não existem no remoto
+   $ git log origin/main..main
+   
+   # Ambas as direções (diferença simétrica)
+   $ git log main...origin/main
+   
+   # Ficheiros alterados
+   $ git diff --stat main origin/main
+   
+   # Comparação de ficheiros específicos
+   $ git diff main origin/main -- path/to/file.js
+
+#####################################################################################
+FLUXO DE *FETCH-THEN-MERGE*
+
+Uma alternativa mais segura ao `pull`:
+
+   # 1. Obter as alterações
+   $ git fetch origin
+   
+   # 2. Rever as novidades
+   $ git log --oneline main..origin/main
+   $ git diff main origin/main
+   
+   # 3. Se estiver tudo correto, efetuar o `merge`
+   $ git merge origin/main
+   
+   # 4. Ou efetuar um `rebase` para um histórico mais limpo
+   $ git rebase origin/main
+
+#####################################################################################
+CONFLITOS DE PULL
+
+Se o `pull` encontrar conflitos:
+
+   $ git pull origin main
+   # CONFLITO!
+
+   # Resolver conflitos
+   # Editar ficheiros para corrigir os conflitos
+   $ git add .
+   $ git commit
+
+Com `rebase`:
+
+   $ git pull --rebase origin main
+   # CONFLITO!
+   
+   # Resolver conflitos
+   $ git add .
+   $ git rebase --continue
+
+#####################################################################################
+CONFIGURAR COMPORTAMENTO DO PULL
+   
+   # Fazer sempre rebase em vez de merge
+   $ git config --global pull.rebase true
+   
+   # Efetuar pull apenas se for possível um fast-forward
+   $ git config --global pull.ff only
+   
+   # Avisar se um pull resultar na criação de um commit de merge
+   $ git config --global pull.rebase merges
+
+#####################################################################################
+SUMÁRIO DE FETCH VS PULL
+
+┌─────────────────────────────────────────────────────┐
+│                     FETCH                           │
+├─────────────────────────────────────────────────────┤
+│  ✓ Faz download de alterações                       │
+│  ✓ Atualiza branches com tracking remoto            │
+│  ✗ NÃO modifica branches locais                     │
+│  ✗ NÃO modifica o diretório de trabalho             │
+│  → Seguro, não-destrutivo                           │
+└─────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────┐
+│                      PULL                           │
+├─────────────────────────────────────────────────────┤
+│  ✓ Faz download de alterações (fetch)               │
+│  ✓ Integra as mudanças (via merge ou rebase)        │
+│  ✓ Atualiza o branch local                          │
+│  ✓ Atualiza o diretório de trabalho                 │
+│  → Conveniente, mas pode gerar conflitos            │
+└─────────────────────────────────────────────────────┘
+
+========================================================================================================================================================================================
+TRACKING BRANCHES
+
+As *tracking branches* criam uma ligação entre as suas *branches* locais e as *branches* remotas, tornando as operações de *push* e *pull* mais simples e intuitivas.
+
+>O que é uma *Tracking Branch*?
+
+   Uma *tracking branch* é uma *branch* local que mantém uma relação direta com uma *branch* remota:
+   
+   Local Branch         Remote-Tracking Branch       Remote Branch
+   main         ←────→  origin/main          ←────→  origin's main
+   feature      ←────→  origin/feature       ←────→  origin's feature
+
+Quando um ramo local segue um ramo remoto:
+   
+   * o `git push` sabe para onde enviar as alterações;
+   * o `git pull` sabe de onde obter as alterações;
+   * o `git status` mostra o seu avanço ou atraso em relação ao ramo remoto.
+
+#####################################################################################
+ATIVAR O TRACKING
+
+>Ao Clonar
+Ao clonar um repositório, a `main` é configurada automaticamente para acompanhar a `origin/main`:
+
+   $ git clone https://github.com/user/repo.git
+   $ cd repo
+
+   $git status
+   # Na branch main
+   # A tua branch está atualizada com 'origin/main'.
+
+>Ao Enviar (Push) uma Nova Branch
+Utiliza `-u` (ou `--set-upstream`) para configurar o acompanhamento:
+
+   $ git push -u origin feature
+
+Agora, a `feature` acompanha a `origin/feature`.
+
+>Para Branches Existentes
+
+   # Definir a upstream para a branch atual
+   $ git branch --set-upstream-to=origin/feature
+
+   # Forma abreviada
+   $ git branch -u origin/feature
+
+>Ao Mudar (Checkout) para Branches Remotas
+
+   # Acompanhamento automático se o nome da branch coincidir
+   $ git checkout feature
+   # Se a origin/feature existir, a 'feature' local irá acompanhá-la
+   
+   # Ou explicitamente
+   $ git checkout -b feature origin/feature
+
+#####################################################################################
+VER TRACKING INFO
+
+>Usando `git branch` com a `flag` Verbose:
+   
+   $ git branch -vv
+
+   OUTPUT:
+
+   * main      abc123 [origin/main] Latest commit message
+     feature   def456 [origin/feature: ahead 2] Add new feature
+     bugfix    789abc [origin/bugfix: behind 3] Fix bug
+     local     111222 Work in progress  # No tracking (no brackets)
+
+Os parenteses retos mostram:
+* Qual o branch remoto que é rastreado
+* Quantos commits está adiantado/atrasado
+
+>Usando `git status`:
+
+   $ git status
+
+Mostra a tracking info:
+
+   On branch feature
+   Your branch is ahead of 'origin/feature' by 2 commits.
+     (use "git push" to publish your local commits)
+
+>Usando `git remote show`:
+
+   $ git remote show origin
+
+Mostra quais *branches* locais acompanham que *branches* remotos.
+
+
+#####################################################################################
+ADIANTADO E ATRASADO
+
+Quando o seu *branch* local e o *branch* remoto divergiram:
+
+   git status
+   # A sua ramificação e a 'origin/main' divergiram,
+   # apresentando 2 e 3 commits diferentes, respetivamente.
+
+   
+   Local main:   A ← B ← C ← D ← E        (adiantado 2)
+                         \
+   origin/main:           F ← G ← H       (atrasado 3)
+
+
+Verifica as contagens específicas:
+   
+   # Commits à frente da origem
+   git rev-list --count origin/main..main
+   
+   # Commits atrás da origem
+   git rev-list --count main..origin/main
+   
+   # Ambos
+   git rev-list --left-right --count main...origin/main
+   # Resultado: 2    3  (2 à frente, 3 atrás)
+
+#####################################################################################
+ALTERAR OU REMOVER TRACKING
+
+>Alterar o que um *branch* acompanha (tracking)
+
+   $ git branch -u origin/other-branch
+
+>Remover o tracking
+
+   $ git branch --unset-upstream
+
+>Alterar para um *branch* específico
+   
+   $ git branch -u origin/main feature
+
+#####################################################################################
+TRACKING E O PUSH/PULL
+
+>Sem Tracking
+Tem de especificar o repositório remoto e a ramificação:
+
+   $ git push origin feature
+   $ git pull origin feature
+
+>Com Tracking
+Basta utilizar os comandos diretamente:
+
+   $ git push
+   $ git pull
+
+O Git sabe para onde enviar (push) e de onde obter (pull) as alterações.
+
+#####################################################################################
+TRACKING DE BRANCHES QUE AINDA NÃO EXISTEM
+
+Quando cria um novo ramo e pretende enviá-lo para o repositório remoto:
+
+   # Criar ramo
+   $ git checkout -b new-feature
+   
+   # Enviar e configurar o seguimento num único comando
+   $ git push -u origin new-feature
+
+#####################################################################################
+FETCHING E TRACKING
+
+Após efetuar *fetch*, aparecem novos *branches* remotos:
+   
+   $git fetch origin
+   
+   $ git branch -r
+   # origin/main
+   # origin/feature
+   # origin/new-branch  (novo!)
+
+>Para trabalhar neste novo *branch*:
+   
+   # Tracking automático se os nomes coincidirem
+   git checkout new-branch
+   
+   # Ou explicitamente
+   git checkout -b new-branch origin/new-branch
+
+#####################################################################################
+CONFIGURAÇÃO DO UPSTREAM
+
+O tracking é armazenado em `.git/config`:
+
+   [branch "feature"]
+       remote = origin
+       merge = refs/heads/feature
+
+Pode visualizá-lo com:
+
+   $ git config --get branch.feature.remote
+   # origem
+   
+   $ git config --get branch.feature.merge
+   # refs/heads/feature
+
+#####################################################################################
+CONFIGURAÇÃO PREDEFINIDA DE PUSH
+
+Pode configurar o comportamento predefinido do *push*:
+   
+   # Enviar a *branch* atual para a sua *branch* remota associada
+   $ git config --global push.default current
+   
+   # Enviar apenas se existir uma *upstream* definida (predefinição desde o Git 2.0)
+   $ git config --global push.default simple
+   
+   # Enviar todas as *branches* correspondentes
+   $ git config --global push.default matching
+   
 ========================================================================================================================================================================================
 git clone: Clona um repositório existente.
    $ git clone [url]
