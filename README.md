@@ -2615,29 +2615,630 @@ Pode configurar o comportamento predefinido do *push*:
    
    # Enviar todas as *branches* correspondentes
    $ git config --global push.default matching
-   
+
 ========================================================================================================================================================================================
-git clone: Clona um repositório existente.
-   $ git clone [url]
+INTRODUÇÃO AO GITHUB
 
-git branch: Uma branch nada mais é do que uma ramificação dentro do repositório. Este comando pode ser utilizado de diversas maneiras.
-   $ git branch // Mostra as branches existentes em um repositório
-   $ git branch nome_da_branch // Cria uma nova branch
-   $ git branch -M nome_da_branch // Renomeia a branch atual
+O GitHub é a maior plataforma do mundo para alojar e colaborar em repositórios Git. 
+Acrescenta funcionalidades poderosas ao Git que facilitam a colaboração.
 
-git log: Exibe um histórico de commits. Este comando pode ser utilizado de diversas formas.
-   $ git log
-   $ git log --oneline
+>O que é o GitHub?
 
-git remote: Exibe o repositório remoto.
-   $ git remote
+O GitHub é uma plataforma baseada na web que disponibiliza:
+   * Alojamento de repositórios: Armazene os seus repositórios Git na nuvem
+   * Ferramentas de colaboração: Trabalhe em código com equipas
+   * Funcionalidades sociais: Siga programadores, adicione projetos aos favoritos (*star*)
+   * Gestão de projetos: *Issues* (questões/tarefas), projetos, marcos (*milestones*)
+   * Automação: GitHub Actions para CI/CD
+   * Documentação: Wikis, visualização de ficheiros README
+
+
+Git	                           |  GitHub
+---------------------------------------------------------------------
+Software de controlo de versões	|  Plataforma de alojamento na nuvem
+Corre no seu computador	         |  Corre na nuvem
+Ferramenta de linha de comandos	|  Interface web + API
+Gratuito, *open source*	         |  Nível gratuito + planos pagos
+Funciona *offline*	            |  Requer ligação à Internet
+
+Pode utilizar o Git sem o GitHub (recorrendo ao GitLab, Bitbucket ou a uma solução alojada por si), mas a maioria dos programadores utiliza o GitHub.
+
+
+>Repositório
+
+Um repositório no GitHub contém:
+   * Os ficheiros do seu projeto
+   * O histórico completo do Git
+   * Problemas e discussões
+   * Pedidos de *Pull*
+   * Definições do projeto
+
+#####################################################################################
+PÁGINA DE REPOSITÓRIO
+
+┌─────────────────────────────────────────────────────────┐
+│  owner/repository                          Star  Fork   │
+├─────────────────────────────────────────────────────────┤
+│  Code  Issues  Pull requests  Actions  Projects  Wiki   │
+├─────────────────────────────────────────────────────────┤
+│  main ▼  |  branches  |  tags  |  Go to file  |  Code ▼ │
+├─────────────────────────────────────────────────────────┤
+│                                                         │
+│  📁 src/                                                │
+│  📁 tests/                                              │
+│  📄 README.md                                           │
+│  📄 package.json                                        │
+│                                                         │
+├─────────────────────────────────────────────────────────┤
+│  README.md                                              │
+│  ─────────────────────────                              │
+│  # Project Name                                         │
+│  Description of the project...                          │
+└─────────────────────────────────────────────────────────┘
+
+>Separadores Principais:
+
+Separador	   |  Objetivo
+--------------------------------------------------------------
+Código	      |  Explorar ficheiros, ver o README
+Problemas	   |  Relatos de erros, pedidos de funcionalidades
+Pedidos *pull*	|  Propostas de alteração de código
+Ações	         |  Fluxos de trabalho de CI/CD
+Projetos	      |  Quadros Kanban, planeamento
+Wiki	         |  Documentação
+Segurança	   |  Alertas de vulnerabilidades
+Informações	   |  Análises, gráficos
+Definições	   |  Configuração do repositório
+
+
+>Forks
+Um *fork* é uma cópia pessoal de um repositório de outra pessoa:
+   * Cópia completa na sua conta
+   * Possibilidade de efetuar alterações livremente
+   * Utilizado para contribuir para projetos
+
+
+>Watch
+Receba notificações sobre a atividade no repositório:
+   * A participar: *Issues*/*PRs* em que está envolvido
+   * Toda a atividade: Todas as *issues*, *PRs* e *commits*
+   * Ignorar: Sem notificações
+   * Personalizado: Escolha o que pretende acompanhar
+
+#####################################################################################
+LINHAS DE COMANDO GITHUB
+
+O GitHub disponibiliza uma ferramenta de linha de comandos (CLI) chamada `gh`:
+
+   # Instalar (macOS)
+   $ brew install gh
+   
+   # Autenticar
+   $ gh auth login
+   
+   # Criar repositório
+   $ gh repo create my-project --public
+   
+   # Clonar repositório
+   $ gh repo clone owner/repo
+   
+   # Criar issue
+   $ gh issue create --title "Bug" --body "Descrição"
+   
+   # Criar PR
+   $ gh pr create --title "Funcionalidade" --body "Descrição"
+
+========================================================================================================================================================================================
+CRIAR REPOSITÓRIOS NO GITHUB
+
+>Criar um Novo Repositório
+
+Através da Interface Web:
+   * Clique no botão + no canto superior direito
+   * Selecione "Novo repositório"
+   * Preencha os detalhes:
+
+Campo	               |  Descrição
+----------------------------------------------------------------------
+Nome do repositório	|  Nome compatível com URLs (p. ex., meu-projeto)
+Descrição	         |  Breve explicação (opcional)
+Visibilidade	      |  Público ou Privado
+Inicializar	         |  Adicionar README, .gitignore, licença
+
+
+>Nomenclatura de Repositórios
+
+Bons nomes são:
+   * Em minúsculas e com hífenes: meu-projeto-fantastico
+   * Descritivos: react-todo-app
+   * Concisos: blog-api
+
+Evite:
+   * Espaços (utilize hífenes em vez disso)
+   * Caracteres especiais
+   * Nomes genéricos, como projeto1
+
+#####################################################################################
+OPÇÕES DE INICIALIZAÇÃO
+
+>README.md
+
+Um ficheiro README é a primeira coisa que os visitantes veem:
+
+   # Nome do Projeto
+
+   Breve descrição do que este projeto faz.
+
+   ## Instalação
+   
+   ```bash
+   npm install my-project
+   ```
+   
+>Licenciamento
+
+O GitHub disponibiliza modelos para diferentes linguagens/frameworks:
+
+   ### Licença
+   
+   Licenças comuns:
+   
+   | Licença | Descrição |
+   |---------|-------------|
+   | **MIT** | Permite qualquer utilização, mantendo o aviso de licença |
+   | **Apache 2.0** | MIT + proteção de patentes |
+   | **GPL v3** | As obras derivadas devem ser também de código aberto (open source) |
+   | **BSD** | Semelhante à MIT |
+   | **Unlicense** | Domínio público |
+   
+   Escolha com cuidado — a licença determina a forma como outros podem utilizar o seu código.
+   
+   ## Criar a partir de um Projeto Existente
+   
+   ### Enviar (Push) um Repositório Local Existente
+   
+   Se tiver um repositório Git local:
+   
+   ```bash
+   # Crie um repositório vazio no GitHub (sem README/gitignore)
+   
+   # Adicione o repositório remoto
+   git remote add origin https://github.com/username/repo.git
+   
+   # Envie (Push)
+   git push -u origin main
+   ```
+
+>Importar de Outro Serviço
+
+O GitHub pode importar de:
+   * GitLab
+   * Bitbucket
+   * Outros serviços de alojamento Git
+
+
+>Criar a partir de um modelo
+Alguns repositórios estão assinalados como modelos:
+   * Aceda ao repositório-modelo
+   * Clique em "Use this template"
+   * Selecione "Create a new repository"
+   * Dê um nome ao seu novo repositório
+
+O seu repositório terá os mesmos ficheiros, mas um histórico Git novo.
+
+>Transformar o seu repositório num modelo:
+
+Definições → Geral → Selecione "Template repository"
+
+#####################################################################################
+OPÇÔES DE REPOSITÓRIO
+
+>Após a Criação
+Navegue até ao separador Configurações:
+
+   Configuração   |  Propósito
+   -----------------------------------------------------
+   General        |  Nome, visibilidade, recursos
+   Collaborators  |  Adicionar membros da equipa
+   Branches       |  Regras de proteção
+   Pages          |  Hospedar site estático
+   Secrets        |  Variáveis ​​de ambiente para Ações
+
+
+>Proteção de Branches
+Proteger branches importantes:
+
+   Ramo: main
+   Regras:
+   ✓ Exigir pull request antes de fundir
+   ✓ Exigir aprovações: 1
+   ✓ Exigir que as verificações de estado sejam aprovadas
+   ✓ Exigir que as branches estejam atualizadas
+
+>Recursos a Ativar/Desativar
+   * Issues
+   * Wiki
+   * Projetos
+   * Discussões
+   * Patrocínio
+
+#####################################################################################
+VISIBLIDADE DO REPOSITÓRIO
+
+>Alterar a Visibilidade:
+
+Definições → Geral → Zona de Perigo → Alterar visibilidade
+⚠️ Aviso: Tornar público um repositório privado expõe todo o histórico!
+
+>Opções de Visibilidade:
+
+Opção	    | Caso de Uso
+--------------------------------------------------
+Público	 | Código aberto, projetos de portfólio
+Privado	 | Projetos de trabalho, código sensível
+
+#####################################################################################
+TRABALHAR COM O NOVO REPOSITÓRIO
+
+>Clonar para o sistema local:
+   
+   # HTTPS
+   $ git clone https://github.com/username/repo.git
+   
+   # SSH
+   $ git clone git@github.com:username/repo.git
+   
+   # GitHub CLI
+   $ gh repo clone username/repo
+
+>Configuração inicial após clonagem
+
+   $ cd repo
+
+   # Verificar repositório remoto
    $ git remote -v
+   
+   # Iniciar o trabalho
+   git checkout -b feature
+   # ... fazer alterações ...
+   git commit -m "Adicionar funcionalidade"
+   git push -u origin feature
 
-git remote add origin urlDoRepositorio: adiciona e indica a URL do repositório remoto em que os arquivos serão mantidos
+#####################################################################################
+CRIAR REPOSITÓRIOS DE UM ORGANIZAÇÃO
 
-git push origin master: envia os arquivos para o repositório remoto que você especificou através da URL do comando acima
+Para equipas/empresas:
 
-git checkout -b <nomeDaBranch>: cria uma nova branch
+1. Mudar para o contexto da organização
+2. Crie o repositório normalmente
+3. Defina os acessos da equipa:
+   * Administrador
+   * Manutenção
+   * Escrita
+   * Triagem
+   * Ler
 
-git checkout <nomeDaBranch>: alterna para a branch especificada
+
+#####################################################################################
+BOAS PRÁTICAS DE REPOSITÓRIO
+
+>Inclua estes ficheiros:
+   
+   ├── README.md                      # Documentação do projeto
+   ├── LICENSE                        # Como outros o podem usar
+   ├── .gitignore                     # Ficheiros a excluir
+   ├── CONTRIBUTING.md                # Como contribuir
+   ├── CODE_OF_CONDUCT.md             # Código de conduta
+   ├── CHANGELOG.md                   # Histórico de versões
+   └── .github/
+       ├── ISSUE_TEMPLATE/
+       ├── PULL_REQUEST_TEMPLATE.md
+       └── workflows/                 # Ações do GitHub
+
+
+>Estrutura de um bom README:
+   * Título e emblemas
+   * Descrição: O quê, porquê
+   * Instalação: Como configurar
+   * Utilização: Exemplos básicos
+   * API/Documentação: Ligação ou detalhes
+   * Contribuir: Como ajudar
+   * Licença: Termos legais
+
+#####################################################################################
+ARQUIVAR E DELETAR
+
+>Arquivar
+
+Definições → Zona de Perigo → Arquivar
+
+   * Torna o repositório apenas de leitura
+   * Mantém todo o histórico
+   * Útil para projetos obsoletos
+
+>Eliminar
+
+Definições → Zona de Perigo → Eliminar
+
+   * ⚠️ Permanente – não pode ser anulado
+   * Introduza o nome do repositório para confirmar
+
+
+========================================================================================================================================================================================
+CLONAR E FAZER FORK
+Existem duas formas de obter uma cópia de um repositório: 
+- clonar (para os seus próprios repositórios ou para trabalhar localmente)
+- fazer um *fork* (para contribuir para repositórios de terceiros).
+
+
+#####################################################################################
+CLONAR REPOSITÓRIOS
+
+A clonagem cria uma cópia local de um repositório remoto.
+
+>Clonagem Básica
+
+   # HTTPS
+   $ git clone https://github.com/owner/repository.git
+   
+   # SSH (recomendado)
+   $ git clone git@github.com:owner/repository.git
+   
+   # GitHub CLI
+   $ gh repo clone owner/repository
+
+>O que a Clonagem Faz
+   * Cria um diretório com o nome do repositório
+   * Transfere todos os ficheiros e o histórico
+   * Configura o *remote* `origin` a apontar para a origem
+   * Faz *checkout* da *branch* predefinida
+
+
+>Opções de Clonagem
+
+   # Clonar para uma pasta específica
+   $ git clone https://github.com/owner/repo.git my-folder
+   
+   # Clonar uma *branch* específica
+   $ git clone -b develop https://github.com/owner/repo.git
+   
+   # Clonagem superficial (*shallow clone* – apenas o histórico recente)
+   $ git clone --depth 1 https://github.com/owner/repo.git
+   
+   # Clonar com submódulos
+   $ git clone --recursive https://github.com/owner/repo.git
+
+>Após a Clonagem
+   
+   $ cd repository
+   
+   # Ver o *remote*
+   $ git remote -v
+   # origin  https://github.com/owner/repository.git (fetch)
+   # origin  https://github.com/owner/repository.git (push)
+   
+   # Ver as *branches*
+   $ git branch -a
+   
+   # Começar a trabalhar
+   $ git checkout -b my-feature
+
+#####################################################################################
+FAZER FORK DE REPOSITÓRIOS
+
+Um *fork* é uma cópia pessoal, no GitHub, de um repositório pertencente a outra pessoa.
+
+>Porquê fazer um *fork*?
+
+Caso de uso	      | Descrição
+----------------------------------------------------------------------
+Contribuir	      | Efetuar alterações para propor a sua integração
+Experimentar	   | Testar ideias sem afetar o original
+Ponto de partida	| Utilizar como base para o seu próprio projeto
+Arquivar	         | Guardar uma cópia de código importante
+
+
+>Como fazer um *fork*:
+   1. Aceda ao repositório no GitHub
+   2. Clique no botão *Fork*
+   3. Escolha onde criar o *fork* (na sua conta ou numa organização)
+   4. Aguarde que o GitHub copie o repositório
+
+
+>*Fork* vs. *Clone*
+
+*Fork*	                |  *Clone*
+-------------------------------------------------------------
+Cria uma cópia no GitHub |	 Cria uma cópia no seu computador
+Reside na nuvem	       |  Reside localmente
+Ligado ao original	    |  Apenas transfere os ficheiros
+Para contribuir	       |  Para trabalho local
+
+Fluxo de trabalho típico: fazer um *fork* no GitHub e, de seguida, clonar esse *fork* para o sistema local.
+
+
+#####################################################################################
+FLUXO DE TRABALHO DO FORK
+
+>Passo 1: Criar um *fork* no GitHub
+
+   Clique em "Fork" no repositório original.
+
+
+>Passo 2: Clonar o seu *fork*
+   
+   $ git clone git@github.com:your-username/repository.git
+   $ cd repository
+
+
+>Passo 3: Adicionar o remoto *upstream*
+
+   $ git remote add upstream https://github.com/original-owner/repository.git
+   
+   $ git remote -v
+   # origin    git@github.com:your-username/repository.git (fetch)
+   # origin    git@github.com:your-username/repository.git (push)
+   # upstream  https://github.com/original-owner/repository.git (fetch)
+   # upstream  https://github.com/original-owner/repository.git (push)
+
+
+>Passo 4: Manter o seu *fork* atualizado
+
+   # Obter atualizações do repositório original
+   $ git fetch upstream
+   
+   # Fazer *merge* na sua *branch* principal (main)
+   $ git checkout main
+   $ git merge upstream/main
+   
+   # Fazer *push* para o seu *fork*
+   $ git push origin main
+   
+
+>Passo 5: Efetuar alterações
+
+   # Criar uma *branch* para a funcionalidade/correção
+   $ git checkout -b fix-typo
+   
+   # Efetuar alterações
+   # ...
+   
+   # Fazer *push* para o seu *fork*
+   $ git push -u origin fix-typo
+
+>Passo 6: Criar um *Pull Request*
+
+No GitHub, crie um *Pull Request* (PR) a partir da *branch* do seu *fork* para o repositório original.
+
+
+#####################################################################################
+SINCRONIZAR UM FORK
+
+>Via Linha de Comandos
+
+   # Obter alterações do repositório original (upstream)
+   $ git fetch upstream
+   
+   # Fazer *merge* no seu *branch*
+   $ git checkout main
+   $ git merge upstream/main
+   
+   # Fazer *push* para o seu *fork*
+   $ git push origin main
+
+
+>Via Interface do GitHub
+
+   1. Aceda ao seu fork no GitHub
+   2. Clique no botão "Sync fork"
+   3. Clique em "Update branch"
+
+
+>Resolver Conflitos de Sincronização
+
+Se o seu fork tiver divergido:
+
+   # Obter alterações do repositório original (upstream)
+   $ git fetch upstream
+   
+   # Faça *rebase* das suas alterações sobre o repositório original (upstream)
+   $ git checkout main
+   $ git rebase upstream/main
+   
+   # Faça *push* forçado (apenas do seu fork!)
+   git push --force origin main
+
+#####################################################################################
+QUANDO CLONAR VS FAZER FORK
+
+>Clonar quando:
+   * É o seu próprio repositório
+   * Tem acesso direto para *push*
+   * Apenas pretende uma cópia local para consulta
+   * Está a trabalhar num projeto de equipa privado
+
+>Fazer um *fork* quando:
+   * Pretende contribuir para o projeto de outra pessoa
+   * Não tem acesso para *push*
+   * Pretende ter a sua própria cópia para efetuar alterações
+   * Pretende propor alterações através de um *pull request*
+
+#####################################################################################
+LINHA DE COMANDOS DO GITHUB PARA CLONAR E FAZER FORK
+
+   # Clonar um repositório
+   $ gh repo clone owner/repo
+   
+   # Fazer *fork* and clonar numa única linha
+   $ gh repo fork owner/repo --clone
+   
+   # Fazer *fork* sem clonar
+   $ gh repo fork owner/repo
+   
+   # Clonar o seu próprio repositório
+   $ gh repo clone my-repo
+
+>Submódulos
+
+Alguns repositórios contêm outros repositórios:
+
+   # Clonar com submódulos (recursivamente)
+   $ git clone --recursive https://github.com/owner/repo.git
+   
+   # Inicializar submódulos após a clonagem
+   $ git submodule init
+   $ git submodule update
+   
+   # Atualizar submódulos
+   $ git submodule update --remote
+
+
+>Repositórios Grandes
+
+Para repositórios muito grandes:
+
+   # Clonagem superficial (mais rápida, menos histórico)
+   $ git clone --depth 1 https://github.com/owner/large-repo.git
+   
+   # Mais tarde, obter mais histórico, se necessário
+   $ git fetch --unshallow
+   
+   # Clonagem parcial (Git 2.22+)
+   $ git clone --filter=blob:none https://github.com/owner/large-repo.git
+   
+#####################################################################################
+RESOLUÇÃO DE PROBLEMAS
+
+>Problemas de autenticação
+
+   # Se o HTTPS solicitar palavra-passe, utilize o token
+   $ git clone https://token@github.com/owner/repo.git
+   
+   # Ou mude para SSH
+   $ git remote set-url origin git@github.com:owner/repo.git
+
+
+>Permissão negada
+   * Verifique se a chave SSH foi adicionada ao GitHub
+   * Verifique as permissões de acesso ao repositório
+   * Utilize HTTPS com token de acesso pessoal
+
+>Clonagem lenta
+   * Utilize clonagem superficial: `--profundidade 1`
+   * Clone apenas o branch específico
+   * Verifique a ligação de rede
+
+#####################################################################################
+SUMÁRIO
+
+* Clone: ​​Cria uma cópia local para trabalhar
+* Fork: Cria uma cópia no GitHub para contribuir
+* Utilize SSH para autenticação sem palavra-passe
+* Adicione o *remote* *upstream* para acompanhar o repositório original
+* Mantenha os *forks* sincronizados com o *upstream*
+* Utilize *clones* superficiais (*shallow clones*) para transferências mais rápidas
+* O fluxo de trabalho com *forks* é essencial para contribuir para projetos de código aberto
+
+
+========================================================================================================================================================================================
 
