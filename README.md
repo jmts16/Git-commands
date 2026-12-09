@@ -3241,4 +3241,1046 @@ SUMÁRIO
 
 
 ========================================================================================================================================================================================
+PEDIDOS DE PULL
+
+Os *pull requests* (PRs) são a forma de propor alterações no GitHub. 
+Constituem o centro do desenvolvimento colaborativo, permitindo a revisão de código, a discussão e a realização de testes automatizados antes das alterações serem integradas.
+
+>O que é um *pull request*?
+
+Um *pull request* diz: "Tenho alterações na minha *branch* que gostaria de integrar na tua *branch*."
+
+
+   Your Branch (feature)     →     Target Branch (main)
+          ↓                                 ↓
+      Your commits                 Request to merge
+      awaiting review                  into main
+
+
+Apesar do nome, na verdade está a pedir ao responsável pela manutenção que faça *pull* as suas alterações para o *branch* deles.
+
+#####################################################################################
+CRIAR UM PULL REQUEST
+
+>A partir da interface web do GitHub
+
+1- Envie a sua *branch* para o GitHub
+2- Aceda ao repositório
+3- Clique em "Compare & pull request" (surge após o envio)
+4- Ou: separador *Pull requests* → *New pull request*
+
+
+>A partir da linha de comandos do GitHub
+
+   # Criar um PR interativamente
+   $ gh pr create
+   
+   # Criar um PR com título e corpo
+   $ gh pr create --title "Adicionar sistema login" --body "Descrição aqui"
+   
+   # Criar e abrir no browser
+   $ gh pr create --web
+
+#####################################################################################
+COMPONENTES DE UM PULL REQUEST
+
+>Título
+
+Resumo breve e descritivo:
+
+   ✅ "Adicionar autenticação de utilizador com JWT"
+   ✅ "Corrigir fuga de memória no processador de imagens"
+   ❌ "Alterações"
+   ❌ "Corrigir erro"
+
+>Descrição
+
+Explicar o quê e porquê:
+
+   ## Resumo
+   Breve descrição do que este PR realiza.
+   
+   ## Alterações
+   - Adicionado *endpoint* de início de sessão
+   - Criado o modelo de Utilizador
+   - Adicionado *middleware* de autenticação
+   
+   ## Testes
+   Como testar estas alterações:
+   1. Executar `npm test`
+   2. Tentar iniciar sessão com credenciais de teste
+   
+   ## Problemas Relacionados
+   Fecha o #123
+
+>Etiquetas (Labels)
+
+Categorizar o seu PR:
+
+   * bug, feature, enhancement
+   * documentation, refactor
+   * breaking-change, needs-review
+
+>Reviewers
+
+Pedir que determinadas pessoas revejam o seu código
+
+>Responsáveis (Assignees)
+
+Quem é responsável pelo Pull Request
+
+>Problemas relacionados
+
+Ligar a problemas relacionados:
+
+   * "Fecha a #123" (fecha automaticamente ao efetuar o *merge*)
+   * "Corrige a #456"
+   * "Relacionada com a #789"
+
+#####################################################################################
+CICLO DE VIDA DE UM PULL REQUEST
+
+   1. Create Branch
+          ↓
+   2. Make Commits
+          ↓
+   3. Push to GitHub
+          ↓
+   4. Create PR ←────────────────┐
+          ↓                      │
+   5. CI Checks Run              │
+          ↓                      │
+   6. Code Review ─── Requested Changes
+          ↓
+   7. Approval
+          ↓
+   8. Merge
+          ↓
+   9. Delete Branch
+
+#####################################################################################
+VERIFICAÇÃO DE ESTADO DE UM PULL REQUEST
+
+O GitHub pode executar verificações automatizadas:
+   
+   Verificação	   | Objetivo
+   -----------------------------------------------------------
+   Testes de CI	| Executar testes automatizados
+   Linting	      | Verificar o estilo do código
+   Compilação	   | Verificar se a compilação é bem-sucedida
+   Segurança	   | Procurar vulnerabilidades
+   Cobertura	   | Verificar a cobertura de testes
+
+Os PRs podem exigir a conclusão bem-sucedida de verificações antes da integração (merge).
+
+
+#####################################################################################
+VER UM PULL REQUEST
+
+>Separador Ficheiros Alterados
+
+   Apresenta os diffs:
+   
+   * Verde: Linhas adicionadas
+   * Vermelho: Linhas removidas
+   * Amarelo: Ficheiros modificados
+
+>Separador Conversa
+
+   * Descrição
+   * Comentários e discussão
+   * Resumos da revisão
+   * Estados das verificações
+
+>Separador Commits
+
+   Lista de todos os *commits* no PR.
+
+>Separador Verificações
+
+   Estado das verificações automatizadas.
+
+
+
+#####################################################################################
+ATUALIZAR UM PULL REQUEST
+
+>Adicionar mais *commits*
+
+Basta fazer *push* de mais *commits* para a mesma *branch*:
+
+   # Efetuar alterações
+   $ git add .
+   $ git commit -m "Incorporar feedback da revisão"
+   $ git push
+
+O *Pull Request* (PR) é atualizado automaticamente.
+
+>Manter-se a par da *branch* base
+
+Se a *branch* de destino contiver novos *commits*:
+
+   # Abordagem com *merge*
+   $ git fetch origin
+   $ git checkout feature
+   $ git merge origin/main
+   $ git push
+   
+   # Abordagem com *rebase* (histórico mais limpo)
+   $ git fetch origin
+   $ git checkout feature
+   $ git rebase origin/main
+   $ git push --force-with-lease
+
+
+#####################################################################################
+OPÇÕES DE MERGE
+
+>Merge Commit
+
+   main:    ─────────────M
+                        /
+   feature: ───────────
+
+Preserva a história completa com *merge commit*
+
+
+>Squash e merge
+
+   main:    ─────────────S (single commit)
+
+Combina todos os *Pull Requests* num só
+
+
+>Rebase e Merge
+
+   main:    ─────────────A'─B'─C' (rebased commits)
+
+Aplica os *commits* linearmente sem fazer *merge commit*
+
+
+#####################################################################################
+FECHAR PULL REQUESTS
+
+>Merge
+
+Clique em "Merge pull request" (Integrar pull request) quando este estiver aprovado e as verificações tiverem passado.
+
+
+>Fechar sem efetuar *merge*
+
+Para pull requests (PRs) que não serão integrados:
+
+   * Clique em "Close pull request" (Fechar pull request)
+   * Deixe um comentário a explicar o motivo
+
+
+>Rascunho → Pronto
+
+Para PRs em estado de rascunho, clique em "Ready for review" (Pronto para revisão) quando terminar.
+
+
+#####################################################################################
+BOAS PRÁTICAS
+
+>Mantenha os PRs Pequenos
+   * Mais fáceis de rever
+   * Mais rápidos de integrar
+   * Menor risco
+   * Tente manter as alterações abaixo das 400 linhas.
+
+>Uma Tarefa por PR
+Cada PR deve focar-se numa única tarefa lógica:
+   * Uma funcionalidade
+   * A correção de um erro (bug)
+   * Uma refatorização
+
+>Escreva Boas Descrições
+Ajude os revisores a compreender:
+   * Que alterações foram feitas
+   * Por que motivo foram feitas
+   * Como testar
+
+>Responda ao Feedback
+   * Aborde todos os comentários
+   * Explique as suas decisões
+   * Esteja aberto a sugestões
+
+
+========================================================================================================================================================================================
+REVISÃO DE CÓDIGO
+
+A revisão de código é uma parte fundamental do desenvolvimento de software. 
+Deteta erros, melhora a qualidade do código, promove a partilha de conhecimento e reforça a coesão da equipa.
+
+>Porquê a Revisão de Código?
+
+   Benefício	               | Descrição
+   ------------------------------------------------------------------------
+   Qualidade	               | Detetar erros antes de chegarem a produção
+   Partilha de conhecimento	| Aprender com o código uns dos outros
+   Consistência	            | Manter as normas de código
+   Mentoria	                  | Ajudar os programadores júnior a evoluir
+   Documentação	            | Os comentários explicam o "porquê"
+
+
+#####################################################################################
+PROCESSO DE REVISÃO
+
+Enquanto Revisor:
+
+   * Compreenda o contexto: Leia a descrição do *Pull Request* (PR)
+   * Analise o panorama geral: A abordagem faz sentido? 
+   * Reveja o código: Analise a implementação
+   * Teste, se necessário: Obtenha o código e execute-o localmente
+   * Deixe *feedback* construtivo: Seja prestável, não ríspido
+   * Aprove ou solicite alterações: Tome uma decisão
+
+Enquanto Autor:
+   
+   * Faça uma autoavaliação: Verifique o seu próprio código
+   * Escreva uma boa descrição: Ajude os revisores a compreender
+   * Mantenha os *Pull Requests* pequenos: Facilitam a revisão
+   * Responda prontamente: Mantenha o processo em andamento
+   * Esteja aberto a *feedback*: A revisão de código é um trabalho colaborativo
+
+
+#####################################################################################
+FERRAMENTAS DE REVISÃO NO GITHUB
+
+>Iniciar uma revisão
+
+   * Aceda ao separador "Ficheiros alterados"
+   * Clique no + em qualquer linha para adicionar um comentário
+   * Selecione "Adicionar comentário individual" ou "Iniciar uma revisão"
+
+>Tipos de revisões
+
+   * Comentário - Feedback geral, sem decisão de aprovação
+   * Aprovar - As alterações estão corretas, prontas a integrar
+   * Solicitar alterações - É necessário corrigir problemas antes da integração
+
+>Sugerir alterações
+
+Utilize a funcionalidade de sugestão:
+
+   ```suggestion
+   const result = items.filter(item => item.active);
+   ```
+
+Autores podem aplicar sugestões com um clique.
+
+
+>Ver commits específicos
+
+Analise commits individuais se o PR contiver muitos:
+   - Separador "Commits" → Clique no commit
+   - Útil para PRs de grande dimensão
+
+
+#####################################################################################
+O QUE PROCURAR NAS REVISÕES
+
+>Lógica e Correção
+
+   - O código faz o que é suposto fazer?
+   - Existem casos limite (*edge cases*) que não são tratados?
+   - Poderão existir erros de desvio de uma unidade (*off-by-one errors*)?
+   - Os cenários de erro são tratados?
+
+>Segurança
+   
+   - Validação de dados de entrada (*input*)
+   - Riscos de injeção SQL
+   - Vulnerabilidades XSS
+   - Segredos (credenciais, chaves) no código
+   - Problemas de autenticação/autorização
+
+>Performance
+
+   - Ciclos ou cálculos desnecessários
+   - Problemas de consultas N+1
+   - Fugas de memória
+   - Problemas com estruturas de dados de grande dimensão
+
+>Manutenibilidade
+   
+   - O código é legível?
+   - Os nomes são claros e com sentido?
+   - Existe documentação adequada?
+   - O código é demasiado complexo?
+
+>Testes
+
+   - Existem testes?
+   - Os testes cobrem as alterações efetuadas?
+   - Os casos limite são testados?
+   - Os testes são legíveis?
+
+>Estilo
+
+   - Segue as convenções da equipa
+   - Formatação consistente
+   - Sem código comentado
+   - Sem instruções de debug
+
+
+#####################################################################################
+ESCREVER BONS COMENTÁRIOS
+
+>Seja Específico
+
+   ❌ "Isto está errado."
+   ✅ "Isto falhará quando `items` estiver vazio. Considere adicionar uma verificação de `null`."
+
+>Seja Construtivo
+
+   ❌ "Este código é péssimo."
+   ✅ "Isto poderia ser simplificado utilizando `reduce()`. Aqui fica um exemplo..."
+
+>Explique o Porquê
+
+   ❌ "Não utilizes `var`."
+   ✅ "Utiliza `const` em vez de `var` para evitar reatribuições acidentais e seguir as nossas convenções de ES6."
+
+>Coloque Perguntas
+
+   ❌ "Isto é confuso."
+   ✅ "Podes explicar por que razão esta verificação é necessária? Quero garantir que percebo a lógica."
+
+>Reconheça o Bom Código
+   
+   ✅ "Excelente solução! Está muito mais limpa do que a abordagem anterior."
+   ✅ "Muito bem observado no que toca ao tratamento de casos limite."
+
+
+>Prefixos de comentários
+
+Utilize prefixos para indicar a importância:
+
+|    Prefixo      |                Significado                    |
+|-----------------|-----------------------------------------------|
+| **nit:**        | Sugestão menor, não bloqueante (nitpick)      |
+| **question:**   | Pedido de esclarecimento                      |
+| **suggestion:** | Melhoria opcional                             |
+| **important:**  | Tem de ser tratado                            |
+| **blocking:**   | Impede a integração (merge) até ser corrigido |
+
+Exemplos:
+
+   nit: Considere utilizar *template literals* aqui para melhorar a legibilidade.
+   
+   blocking: Isto causará uma vulnerabilidade de segurança. É necessário higienizar a entrada do utilizador antes da renderização.
+
+
+#####################################################################################
+ETIQUETA NA REVISÃO
+
+>Para os Revisores
+
+   1. Sejam céleres: Realizem a revisão no prazo de 24 horas, se possível.
+   2. Sejam minuciosos: Não se limitem a uma leitura superficial.
+   3. Sejam cordiais: Lembrem-se de que existe uma pessoa por detrás do código.
+   4. Sejam claros: Apresentem sugestões concretas e acionáveis.
+   5. Partam do princípio da boa-fé: Os autores estão a dar o seu melhor.
+
+>Para os Autores
+   
+   1. Não levem a peito: O *feedback* diz respeito ao código, não a vós.
+   2. Respondam a todos os comentários: Mesmo que seja apenas com um "Feito" ou "Recebido".
+   3. Expliquem o vosso raciocínio: Se discordarem, discutam o assunto.
+   4. Agradeçam aos revisores: Eles estão a ajudar-vos a melhorar.
+
+
+#####################################################################################
+LIDAR COM DESACORDOS
+
+Quando discordar de um feedback:
+   
+   1. Procure compreender: Coloque questões de esclarecimento
+   2. Explique a sua perspetiva: Partilhe o seu raciocínio
+   3. Encontre pontos de convergência: Procure um compromisso
+   4. Suba a questão, se necessário: Recorra a uma terceira opinião
+   5. Documente as decisões: Para referência futura
+
+
+#####################################################################################
+PULL REQUESTS GRANDES
+
+Para *Pull Requests* (PRs) que são necessariamente extensos:
+
+   >Enquanto Autor
+      - Adicione documentação adicional
+      - Divida em *commits* lógicos
+      - Destaque as alterações principais
+      - Disponibilize-se para explicar o conteúdo
+   
+   >Enquanto Revisor
+      - Analise *commit* a *commit*
+      - Foque-se primeiro nas áreas de maior risco
+      - Faça pausas para manter a atenção
+      - Utilize a caixa de verificação "visualizado"
+
+
+#####################################################################################
+AUTOMATIZAÇÃO
+
+Automatize o que for possível:
+   
+   - Linting: Detete automaticamente problemas de estilo
+   - Formatação: Prettier, Black, etc.
+   - Testes: Execute testes em cada PR
+   - Análise de segurança: Detete vulnerabilidades
+
+Isto permite que quem faz a revisão se foque na lógica e no design.
+
+
+========================================================================================================================================================================================
+MODELOS DE PULL REQUESTS
+
+Os modelos de *pull request* ajudam a garantir que todos os *pull requests* incluem as informações necessárias. 
+Estes orientam os colaboradores e mantêm a consistência em todo o projeto.
+
+>Porquê utilizar modelos?
+
+   * Consistência - Todos os PR ficam com a mesma estrutura
+   * Completude - Não se esquece de informações importantes
+   * Eficiência - Há menos trocas de mensagens a pedir detalhes
+   * Integração - Os novos colaboradores sabem o que é esperado
+
+
+#####################################################################################
+CRIAR UM MODELO DE PULL REQUEST
+
+>Modelo Único
+
+   Crie um ficheiro numa destas localizações:
+      .github/PULL_REQUEST_TEMPLATE.md
+      .github/pull_request_template.md
+      docs/pull_request_template.md
+      PULL_REQUEST_TEMPLATE.md
+   
+   A localização .github/ é a mais comum.
+
+Exemplo:
+
+   ## Summary
+   <!-- Brief description of your changes -->
+   
+   ## Changes Made
+   <!-- List the specific changes -->
+   -
+   -
+   -
+   
+   ## Type of Change
+   <!-- Check all that apply -->
+   - [ ] Bug fix
+   - [ ] New feature
+   - [ ] Breaking change
+   - [ ] Documentation update
+   
+   ## Testing
+   <!-- How did you test these changes? -->
+   - [ ] Unit tests pass
+   - [ ] Manual testing performed
+   
+   ## Checklist
+   - [ ] My code follows the project's style guidelines
+   - [ ] I have performed a self-review
+   - [ ] I have added necessary documentation
+   - [ ] My changes don't introduce new warnings
+   
+   ## Related Issues
+   <!-- Link any related issues -->
+   Closes #
+
+
+>Modelos Múltiplos
+
+Para projetos com diferentes tipos de PRs
+
+Estrutura de diretório:
+
+   .github/
+   └── PULL_REQUEST_TEMPLATE/
+       ├── bug_fix.md
+       ├── feature.md
+       └── documentation.md
+
+
+>Utilizar links para modelos
+
+Ao criar um PR, adicione um parâmetro de consulta:
+   
+   `https://github.com/owner/repo/compare/main...feature?template=feature.md`
+
+Ou utilize o menu pendente de modelos na interface do GitHub.
+
+
+#####################################################################################
+EXEMPLOS DE MODELOS POR TIPO
+
+>Modelo de Elemento
+   
+   ## Feature Description
+   <!-- What does this feature do? -->
+   
+   ## Motivation
+   <!-- Why is this feature needed? -->
+   
+   ## Implementation Details
+   <!-- Key technical decisions -->
+   
+   ## Screenshots
+   <!-- If applicable, add screenshots -->
+   
+   ## Breaking Changes
+   <!-- List any breaking changes -->
+   - None
+   
+   ## Migration Guide
+   <!-- If there are breaking changes, how to migrate -->
+   
+   ## Checklist
+   - [ ] Feature is complete
+   - [ ] Tests added
+   - [ ] Documentation updated
+   - [ ] No console.log statements
+   - [ ] Ready for review
+
+>Modelo de Bug Fix
+
+   ## Bug Description
+   <!-- What was the bug? -->
+   
+   ## Root Cause
+   <!-- What caused it? -->
+   
+   ## Solution
+   <!-- How did you fix it? -->
+   
+   ## Steps to Reproduce
+   <!-- How to reproduce the bug -->
+   1.
+   2.
+   3.
+   
+   ## Before/After
+   <!-- If visual, show before and after -->
+   
+   ## Testing
+   - [ ] Added test to prevent regression
+   - [ ] Verified fix locally
+   - [ ] Tested edge cases
+   
+   ## Related Issues
+   Fixes #
+
+
+>Modelo de documentação
+
+   ## Documentation Change
+   <!-- What documentation is being updated? -->
+   
+   ## Reason for Change
+   <!-- Why is this change needed? -->
+   
+   ## Affected Pages
+   <!-- List pages that are affected -->
+   -
+   
+   ## Preview Link
+   <!-- If applicable, link to preview -->
+   
+   ## Checklist
+   - [ ] Spelling and grammar checked
+   - [ ] Links verified
+   - [ ] Code examples tested
+   - [ ] Images have alt text
+
+
+#####################################################################################
+BOAS PRÁTICAS
+
+>Ser conciso
+
+Não sobrecarregar os contribuidores
+
+❌ Muito longo:
+
+   ## Summary
+   ## Background
+   ## Motivation
+   ## Implementation Details
+   ## Technical Decisions
+   ## Alternatives Considered
+   ## Screenshots
+   ## Performance Impact
+   ## Security Impact
+   ## Breaking Changes
+   ## Migration Guide
+   ## Documentation
+   ## Testing
+   ## Deployment Notes
+   ## Rollback Plan
+   ## Checklist
+
+✅ Apenas o essencial:
+
+   ## Summary
+   ## Changes
+   ## Testing
+   ## Checklist
+
+>Utilizar comentários como guia
+
+   ## Summary
+   <!-- 1-2 sentences describing what this PR does -->
+   
+   ## Testing
+   <!-- Describe how you tested. Include steps if complex -->
+
+>Fazer checklists acionáveis/marcáveis
+
+   ## Checklist
+   - [ ] Code follows style guide
+   - [ ] Tests pass locally
+   - [ ] Documentation updated (if needed)
+   - [ ] No sensitive data exposed
+
+>Incluir exemplos
+   
+   ## Commit Message Format
+   <!-- Use conventional commits: type(scope): description -->
+   <!-- Examples: feat(auth): add login, fix(api): handle null -->
+
+
+
+#####################################################################################
+SEÇÕES CONDICIONAIS
+
+   Utilize comentários HTML para seções opcionais:
+   
+   ## Screenshots
+   <!-- Delete this section if no UI changes -->
+   
+   ## Breaking Changes
+   <!-- Delete if no breaking changes, otherwise list them -->
+   None
+
+
+
+#####################################################################################
+INTEGRAR COM PROBLEMAS
+
+Ligar o modelo ao modelo de problemas:
+
+   ## Related Issues
+   <!--
+   Link issues using keywords:
+   - Closes #123 (closes when merged)
+   - Fixes #456 (same as closes)
+   - Relates to #789 (just links)
+   -->
+
+#####################################################################################
+CONFIGURAÇÃO DE MODELOS
+
+>Impor a Utilização de Modelos
+
+Nas definições do repositório:
+
+   - Exigir descrição no Pull Request
+   - Utilizar regras de proteção de *branches*
+
+
+>Etiquetas Predefinidas
+>
+Pode sugerir etiquetas nos modelos:
+
+   <!-- Adicione as etiquetas adequadas: bug, feature, docs -->
+
+No entanto, a atribuição automática de etiquetas requer GitHub Actions ou bots.
+
+
+#####################################################################################
+AUTOMATIZAÇÃO COM MODELOS
+
+>Ações de integração do GitHub
+
+Os modelos podem solicitar a automatização:
+   
+   ## Deployment
+   - [ ] Ready for staging deployment
+   - [ ] Needs production deployment
+   
+   <!--
+   Check 'Ready for staging' to trigger automatic deployment.
+   A maintainer will handle production deployment.
+   -->
+
+>Comandos do bot
+
+Alguns projetos utilizam comandos de bot em modelos:
+   
+   ## Bot Commands
+   <!-- Uncomment to use -->
+   <!-- /deploy staging -->
+   <!-- /run-benchmarks -->
+
+
+========================================================================================================================================================================================
+RASCUNHOS DE PULL REQUESTS
+
+Os *pull requests* em rascunho permitem-lhe partilhar código em desenvolvimento sem solicitar uma revisão completa. 
+São ideais para obter *feedback* numa fase inicial, demonstrar a sua abordagem ou colaborar em funcionalidades ainda não concluídas.
+
+>O que é um PR em rascunho?
+
+Um PR em rascunho é assinalado como "não pronto para revisão":
+   
+   ┌────────────────────────────────────────────┐
+   │  🟡 Draft                                  │
+   │  This pull request is still a work in      │
+   │  progress                                  │
+   └────────────────────────────────────────────┘
+
+PRs em rascunho:
+   * Não pode ser *merged* acidentalmente
+   * Não enviar pedidos de revisão
+   * Executar verificações de CI (se configuradas)
+   * Pode receber comentários e feedback
+
+
+#####################################################################################
+QUANDO UTILIZAR PRs RASCUNHO
+
+   Cenário	                           | Utilizar Rascunho?
+   ---------------------------------------------------------------
+   Feedback inicial sobre a abordagem	| ✅
+   Trabalho em curso	                  | ✅
+   Bloqueado por uma dependência	      | ✅
+   Partilha para colaboração	         | ✅
+   Executar CI antes de estar pronto	| ✅
+   Pronto para revisão completa	      | ❌ Utilizar um PR normal
+   Correção rápida e simples	         | ❌ Utilizar um PR normal
+
+#####################################################################################
+CRIAR PRs RASCUNHO
+
+>A partir da interface web do GitHub
+
+   1- Envie a sua *branch*
+   2- Clique em "Compare & pull request"
+   3- Clique na seta em "Create pull request"
+   4- Selecione "Create draft pull request"
+
+>A partir da linha de comandos do GitHub
+
+   # Create draft PR
+   $ gh pr create --draft
+   
+   # Create with details
+   $ gh pr create --draft --title "WIP: Add user auth" --body "Early implementation"
+
+>Converter um PR existente em rascunho
+
+   1- Aceda ao PR
+   2- Clique em "Converter em rascunho" na barra lateral
+
+Nota: Isto remove os pedidos de revisão existentes.
+
+
+#####################################################################################
+BOAS PRÁTICAS DE PRs RASCUNHO
+
+>Títulos Claros
+
+Indique o estado de desenvolvimento:
+   
+   Em curso: Adicionar autenticação de utilizador
+   [Rascunho] Implementar camada de cache
+   🚧 Refatorar consultas à base de dados
+
+
+>Descreva o que pretende
+
+Seja específico quanto ao tipo de feedback que deseja:
+
+   ## Estado
+   Este trabalho encontra-se em curso. Procuro:
+   
+   - [ ] Feedback sobre a abordagem geral
+   - [ ] Sugestões para o design da API
+   - [ ] Opiniões sobre a estratégia de tratamento de erros
+
+   ## O que está concluído
+   - Fluxo básico de autenticação
+   - Hashing de palavras-passe
+   
+   ## O que falta concluir
+   - Gestão de sessões
+   - Funcionalidade "Lembrar-me"
+   - Testes
+   
+>Utilize Listas de Tarefas
+
+Acompanhe o progresso no âmbito do PR:
+   
+   ## Progresso
+   - [x] Criar modelo de utilizador
+   - [x] Adicionar hashing de palavras-passe
+   - [ ] Implementar tokens JWT
+   - [ ] Adicionar tokens de atualização (*refresh tokens*)
+   - [ ] Escrever testes
+   - [ ] Adicionar documentação
+
+>Atualize regularmente
+
+Mantenha a descrição do PR atualizada:
+
+   * Assinale as tarefas concluídas
+   * Indique impedimentos ou questões
+   * Resuma as alterações recentes
+
+
+#####################################################################################
+TRABALHAR COM PRs RASCUNHO
+
+>Obter Feedback
+
+Mesmo numa versão preliminar, pode:
+   
+   * Solicitar revisões informais a colegas de equipa
+   * Mencionar pessoas específicas (usando @) para obter contributos
+   * Colocar questões nos comentários
+
+>Executar CI
+
+A maioria dos sistemas de CI funciona com versões preliminares:
+
+   * Detetar problemas de compilação numa fase inicial
+   * Executar testes durante o desenvolvimento
+   * Verificar a cobertura de código
+
+>Colaborar
+
+Várias pessoas podem efetuar *push* para uma versão preliminar:
+   
+   # Um colega de equipa adiciona alterações à sua *branch*
+   $ git checkout -b feature origin/feature
+   
+   # Efetuar alterações
+   $ git push origin feature
+
+#####################################################################################
+CONVERTER PARA PRONTO
+
+Quando o seu trabalho estiver concluído:
+
+>A partir da interface web
+
+   1- Desloque-se até ao fundo do PR
+   2- Clique em "Ready for review"
+   3- Isto envia notificações aos revisores
+
+>A partir da CLI
+
+   $ gh pr ready
+
+#####################################################################################
+FLUXO DE TRABALHO DE PRs RASCUNHO
+
+   ┌─────────────────────────────────────────────────┐
+   │                    DRAFT PR                     │
+   ├─────────────────────────────────────────────────┤
+   │                                                 │
+   │  1. Create draft PR early                       │
+   │         ↓                                       │
+   │  2. Push commits as you work                    │
+   │         ↓                                       │
+   │  3. Get informal feedback                       │
+   │         ↓                                       │
+   │  4. Watch CI results                            │
+   │         ↓                                       │
+   │  5. Complete task list                          │
+   │         ↓                                       │
+   │  6. Self-review                                 │
+   │         ↓                                       │
+   │  7. Mark as "Ready for review"                  │
+   │         ↓                                       │
+   │  8. Formal code review                          │
+   │         ↓                                       │
+   │  9. Merge                                       │
+   │                                                 │
+   └─────────────────────────────────────────────────┘
+
+
+#####################################################################################
+PRs RASCUNHO VS BRANCHES
+
+Porquê abrir um *Pull Request* (PR) em rascunho em vez de trabalhar apenas numa *branch*?
+
+PR em rascunho	                        | Apenas *branch*
+----------------------------------------------------------------------
+Progresso visível	                     | Trabalho oculto
+Possibilidade de *feedback* precoce	   | Sem revisão até estar pronto
+Execução automática de CI	            | Acionamento manual de CI
+Discussão centralizada	               | Comunicação dispersa
+Intenção clara de *merge*	            | Destino desconhecido
+
+
+#####################################################################################
+PADRÕES COMUNS
+
+>PRs amontoados (stacked)
+
+Utilize rascunhos para PRs dependentes:
+
+   PR 3: Add UI components (Draft - depends on PR 2)
+     ↓
+   PR 2: Add API endpoints (Draft - depends on PR 1)
+     ↓
+   PR 1: Add database models (Ready for review)
+
+>Funcionalidades de Longa Duração
+
+Para funcionalidades que demoram semanas a ser completadas:
+
+   ## Feature: New Dashboard
+   
+   This is a multi-week effort. Current status:
+   
+   ### Week 1 (Complete)
+   - [x] Data models
+   - [x] API design
+   
+   ### Week 2 (In Progress)
+   - [x] Basic API endpoints
+   - [ ] Authentication integration
+   
+   ### Week 3 (Planned)
+   - [ ] Frontend components
+   - [ ] E2E tests
+
+>Refatorar Código/PRs de proposta
+
+Por vezes, pretende-se obter feedback antes de programar:
+   
+   ## RFC: New Caching Strategy
+   
+   This is a proposal PR. The code is a rough prototype.
+   I'm looking for feedback on the approach before investing more time.
+   
+   ### Proposed Approach
+   ...
+   
+   ### Alternatives Considered
+   ...
+   
+   ### Questions for Reviewers
+   1. Does this approach make sense?
+   2. Any concerns about the cache invalidation strategy?
+   3. Should we use Redis or Memcached?
 
