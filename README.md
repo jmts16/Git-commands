@@ -1,3 +1,5 @@
+TUTORIAL DE GIT E GITHUB
+
 git config: Este é o primeiro comando a ser executado após instalar o Git. Ele possibilita configurar seu nome e endereço de email que ficará vinculado às alterações.
    $ git config --global user.name "Nome do utilizador"
    $ git config --global user.email "seu@email.com"
@@ -4283,4 +4285,1016 @@ Por vezes, pretende-se obter feedback antes de programar:
    1. Does this approach make sense?
    2. Any concerns about the cache invalidation strategy?
    3. Should we use Redis or Memcached?
+
+========================================================================================================================================================================================
+FLUXO DE TRABALHO DA *BRANCH* DE FUNCIONALIDADES (FEATURE)
+
+Este fluxo de trabalho é um dos mais populares utilizados no Git. É simples, flexivel e funciona bem para equipas de qualquer tamanho.
+
+>Conceito base
+
+Cada funcionalidade ou correção ganha o seu próprio *branch*:
+   
+   main:     ─────●─────────●─────────●─────
+                  ↑         ↑         ↑
+   feature-a:     └──●──●──→│         │
+                            │         │
+   feature-b:               └──●──●──→│
+                                      │
+   bugfix-x:                          └──●──→
+
+
+   * `main` está sempre estável/pronta a ser colocada em produção
+   * funcionalidades são desenvolvidas de forma isolada
+   * *branches* são integradas através de *pull requests*
+   * *branches* de funcionalidade são eliminadas após a integração
+
+
+#####################################################################################
+FLUXO DE TRABALHO
+
+>Passo 1: Atualizar a branch `main`
+
+   $ git checkout main
+   $ git pull origin main
+
+
+>Passo 2: Criar uma branch de funcionalidade (*feature branch*)
+
+   $ git checkout -b feature/user-authentication
+
+
+>Passo 3: Desenvolver
+
+   # Efetuar alterações
+   $ git add .
+   $ git commit -m "Adicionar formulário de login"
+   
+   # Mais alterações
+   $ git add .
+   $ git commit -m "Adicionar validação de palavra-passe"
+   
+   # Enviar para o repositório remoto
+   $ git push -u origin feature/user-authentication
+
+
+>Passo 4: Manter atualizado
+
+   # Sincronizar periodicamente com a `main`
+   $ git fetch origin
+   $ git merge origin/main
+   # ou
+   $ git rebase origin/main
+
+
+>Passo 5: Criar um *Pull Request*
+
+No GitHub:
+   
+   1- Abrir um *pull request*
+   2- Solicitar revisões
+   3- Responder ao *feedback*
+   4- Obter aprovação
+
+
+>Passo 6: *Merge* (Fusão)
+
+Após a aprovação:
+
+   1- Efetuar o *merge* do *pull request* (no GitHub)
+   2- Eliminar a *feature branch*
+
+
+>Passo 7: Limpeza local
+
+   $ git checkout main
+   $ git pull origin main
+   $ git branch -d feature/user-authentication
+
+
+#####################################################################################
+CONVENÇÕES DE NOMES DE *BRANCHES*
+   
+   PREFIXO    | CASO DE USO
+   -----------------------------------------------
+   feature/	  | Novas funcionalidades
+   bugfix/	  | Correções de erros
+   hotfix/	  | Correções urgentes em produção
+   refactor/  | Refatoração de código
+   docs/	     | Documentação
+   test/	     | Adição de testes
+
+Exemplos:
+   feature/user-authentication
+   feature/shopping-cart
+   bugfix/login-redirect
+   hotfix/security-patch
+   docs/api-documentation
+
+
+#####################################################################################
+ESTRATÉGIAS DE *MERGE*
+
+>Merge commit
+
+   $ git checkout main
+   $ git merge --no-ff feature/user-auth
+
+Preserva o histórico do *branch* com um *merge commit*
+
+   main:     ─────●───────────●───────
+                   \         /
+   feature:         ●───●───●
+
+>Squash merge
+
+Combina todas os commits de *feature* num só:
+
+   main:     ─────●───────────●───────
+                              ↑
+                       (all feature commits squashed)
+
+Histórico mais limpo, mas perde commits individuais.
+
+
+>Rebase e merge
+
+Reaplica commits dentro do *main*:
+
+   main:     ─────●───────────●──●──●──
+                              ↑
+                       (feature commits rebased)
+
+Histórico linear, como se tivesse sido desenvolvido sequencialmente.
+
+#####################################################################################
+BOAS PRÁTICAS
+
+>Mantenha os ramos de curta duração
+
+   * Dias, não semanas
+   * Alterações mais pequenas = revisões mais fáceis
+   * Menor risco de conflitos de *merge*
+
+
+>Um único objetivo por ramo
+
+❌ Mau:
+
+   $ git checkout -b feature/auth-and-cart-and-refactor
+
+✅ Bom:
+   
+   $ git checkout -b feature/authentication
+   $ git checkout -b feature/shopping-cart
+   $ git checkout -b refactor/database-layer
+
+
+>Sincronize frequentemente
+
+   # Pelo menos diariamente
+   $ git fetch origin
+   $ git merge origin/main  # ou rebase
+
+Evita conflitos de *merge* grandes e complexos.
+
+
+>Eliminar após o *merge*
+
+   # Local
+   $ git branch -d feature/completed-feature
+   
+   # Remoto
+   $ git push origin --delete feature/completed-feature
+
+Mantenha a sua lista de ramos organizada.
+
+#####################################################################################
+LIDAR COM FUNCIONALIDADES DE DESENVOLVIMENTO LONGO
+
+Para funcionalidades que demorem mais tempo a ser desenvolvidas:
+
+>Opção 1: Integração regular
+
+   # Merge main into feature regularly
+   $ git checkout feature/big-feature
+   $ git merge origin/main
+   # Resolve conflicts if any
+   $ git push
+
+
+>Opção 2: Quebrar em funcionalidades mais pequenas
+
+   feature/auth-models      (fazer merge primeiro)
+   feature/auth-api         (fazer merge em segundo)
+   feature/auth-ui          (fazer merge em terceiro)
+
+
+>Opção 3: Bandeiras de funcionalidades (feature flags)
+
+Faça merge de código incompleto atrás de uma bandeira (flag):
+   
+   if (FEATURE_FLAGS.newAuth) {
+     // New authentication code
+   } else {
+     // Old authentication code
+   }
+
+#####################################################################################
+QUANDO UTILIZAR ESTAS ESTRATÉGIAS
+
+Adequado para	            |    Menos adequado para
+-------------------------------------------------------------------
+Equipas pequenas a médias	|   Lançamentos altamente regulamentados
+Implementação contínua	   |   Múltiplos lançamentos em paralelo
+Aplicações SaaS	         |   Calendários de lançamento complexos
+Desenvolvimento ágil       |
+
+
+========================================================================================================================================================================================
+FLUXO DE TRABALHO NO GITFLOW
+
+O Gitflow é um modelo de ramificação robusto, concebido para projetos com lançamentos agendados. 
+Oferece uma estrutura rigorosa para a gestão de funcionalidades, lançamentos e correções urgentes.
+
+Utiliza múltiplos *branches* de longa duração:
+
+           hotfix
+              ↓
+   main  ────●────────────●────────────●────
+             ↑            ↑            ↑
+             │            │            │
+   release   │      ●──●──┘            │
+             ↑      ↑                  │
+             │      │                  │
+   develop ──●──●───●──●──●────────●───┘
+                ↑      ↑           ↑
+                │      │           │
+   feature      ●──●   ●──●──●     │
+
+
+#####################################################################################
+TIPOS DE BRANCHES
+
+Branch	  | Objetivo   	           | Duração
+---------------------------------------------------
+main	     | Código de produção	     | Permanente
+develop	  | Ramo de integração	     | Permanente
+feature/*  | Novas funcionalidades	  | Temporário
+release/*  | Preparação de lançamento | Temporário
+hotfix/*	  | Correções em produção	  | Temporário
+
+
+#####################################################################################
+BRANCHES PRINCIPAIS
+
+>main (ou master)
+
+   * Reflete sempre o estado de produção
+   * Recebe *merges* apenas a partir de *release* e *hotfix*
+   * Cada *merge* é identificada com uma versão
+
+>develop
+   
+   * *Branch* principal de integração
+   * Reflete as alterações de desenvolvimento mais recentes
+   * As funcionalidades (*features*) sofrem *merge* aqui
+   * Inicialmente, deriva do ramo *main*
+
+
+#####################################################################################
+BRANCHES DE SUPORTE
+
+>Feature Branches
+
+Derivam de `develop` e fazem *merge* para `develop`
+
+   # Criar feature branch
+   $ git checkout develop
+   $ git checkout -b feature/user-profile
+   
+   # Trabalhar na funcionalidade
+   $ git commit -m "Add profile page"
+   $ git commit -m "Add avatar upload"
+   
+   # Fazer merge de volta ao *develop*
+   $ git checkout develop
+   $ git merge --no-ff feature/user-profile
+   $ git branch -d feature/user-profile
+
+>Release Branches
+   
+Derivam de `develop` e fazem *merge* para `develop` e `main`
+
+   # Começar release
+   $ git checkout develop
+   $ git checkout -b release/1.2.0
+   
+   # Apenas bug fixes são permitidos aqui
+   $ git commit -m "Fix typo in error message"
+   $ git commit -m "Update version number"
+   
+   # Acabar release
+   $ git checkout main
+   $ git merge --no-ff release/1.2.0
+   $ git tag -a v1.2.0 -m "Release 1.2.0"
+   
+   $ git checkout develop
+   $ git merge --no-ff release/1.2.0
+   $ git branch -d release/1.2.0
+
+>Hotfix Branches
+
+Derivam de `main` e fazem *merge* para `develop` e `main`
+
+   # Começar hotfix
+   $ git checkout main
+   $ git checkout -b hotfix/1.2.1
+   
+   # Corrigir o problema
+   $ git commit -m "Fix critical security bug"
+   
+   # Acabar hotfix
+   $ git checkout main
+   $ git merge --no-ff hotfix/1.2.1
+   $ git tag -a v1.2.1 -m "Hotfix 1.2.1"
+   
+   $ git checkout develop
+   $ git merge --no-ff hotfix/1.2.1
+   $ git branch -d hotfix/1.2.1
+
+#####################################################################################
+FLUXO COMPLETO
+
+>Iniciar um Projeto
+
+   # Inicializar a partir da main
+   $ git init
+   $ git commit --allow-empty -m "Commit inicial"
+   
+   # Criar a branch develop a partir da main
+   $ git checkout -b develop
+   $ git push -u origin develop
+   
+>Desenvolvimento Diário
+
+   1. Criar uma *branch* de funcionalidade (feature) a partir da `develop`
+   2. Desenvolver e efetuar *commits*
+   3. Fazer merge de volta para a `develop`
+   4. Eliminar a *branch* de funcionalidade
+
+>Preparar uma Release
+   
+   1. Criar uma *branch* de lançamento (release) a partir da `develop`
+   2. Apenas correções de erros (sem novas funcionalidades)
+   3. Atualizar os números de versão
+   4. Fazer *merge* para a `main` e criar uma tag
+   5. Fazer *merge* de volta para a `develop`
+   6. Eliminar a *branch* de lançamento
+
+>Correção de Emergência (Hotfix)
+   
+   1. Criar uma branch de correção de emergência (hotfix) a partir da main
+   2. Corrigir o problema
+   3. Fazer merge para a main e criar uma tag
+   4. Fazer merge para a develop (ou para a branch de lançamento atual)
+   5. Eliminar a branch de correção de emergência
+
+
+#####################################################################################
+FERRAMENTA GIT-FLOW
+
+É uma ferramenta para simplificar comandos Git-Flow:
+
+   # macOS
+   $ brew install git-flow
+   
+   # Ubuntu
+   $ apt-get install git-flow
+   
+   # Windows
+   # Já vem com o Git em Windows
+
+Utilização:
+   
+   # Initialize
+   $ git flow init
+   
+   # Feature
+   $ git flow feature start user-profile
+   $ git flow feature finish user-profile
+   
+   # Release
+   $ git flow release start 1.2.0
+   $ git flow release finish 1.2.0
+   
+   # Hotfix
+   $ git flow hotfix start 1.2.1
+   $ git flow hotfix finish 1.2.1
+
+
+#####################################################################################
+GIT-FLOW VS FEATURE BRANCHES
+
+Gitflow	                             | Ramo de funcionalidade
+-------------------------------------------------------------------
+Múltiplos ramos de longa duração	     | Um único ramo principal
+Lançamentos agendados	              | Implementação contínua
+Mais estruturado	                    | Mais flexível
+Ramos de lançamento para preparação	  | Sem ramos de lançamento
+Complexo	                             | Simples
+
+
+#####################################################################################
+QUANDO UTILIZAR GIT-FLOW
+
+Bom para:
+
+   * Produtos com lançamentos agendados
+   * Múltiplas versões em produção
+   * Processo dedicado de garantia de qualidade (QA) e lançamento
+   * Software empresarial
+   * Aplicações móveis com avaliações nas lojas
+
+Não é ideal para:
+   
+   * Implementação contínua
+   * Equipas ou projetos de pequena dimensão
+   * Aplicações web com implementações frequentes
+   * Projetos que requerem simplicidade
+
+
+#####################################################################################
+DESAFIOS COMUNS
+
+>Inferno de Fusões
+
+Ramos de longa duração podem divergir significativamente:
+
+Solução: Fundir o `develop` nos ramos de funcionalidade (*feature branches*) com frequência:
+
+   $ git checkout feature/big-feature
+   $ git merge develop
+
+
+>Complexo para Pequenas Equipas
+
+O Gitflow completo pode ser excessivo:
+
+Solução: Gitflow Simplificado
+
+   * Ignorar *release branches* em lançamentos pequenos
+   * Utilizar apenas `main` + `develop` + *feature branches*
+
+
+>Conflitos *Hotfixes*
+
+Um *hotfix* pode entrar em conflito com o lançamento atual:
+
+Solução: Fazer *merge* do *hotfix* no *release branch*, em vez do `develop`, caso o lançamento esteja em curso.
+
+#####################################################################################
+VERSION TAGGING
+
+Fazer sempre *tag* de *releases*:
+   
+   # Tag ligeiro
+   $ git tag v1.2.0
+   
+   # Tags anotados (recommended)
+   $ git tag -a v1.2.0 -m "Release version 1.2.0"
+   
+   # Fazer push de tags específicas
+   $ git push origin v1.2.0
+   # ou de todos as tags
+   $ git push origin --tags
+
+
+========================================================================================================================================================================================
+TRUNK-BASED DEVELOPMENT
+
+O Trunk-Based Development (TBD) é uma estratégia de ramificação em que os programadores trabalham em ramos de curta duração (ou diretamente no ramo principal) e realizam fusões com frequência. 
+Foi concebido para a integração contínua e a implementação rápida.
+
+Princípios Fundamentais
+
+   * Fonte única: Uma ramificação principal (*trunk*)
+   * Ramificações de curta duração: De horas a dias, não semanas
+   * Integração frequente: Múltiplos *merges* por dia
+   * Sempre pronto a lançar: O *trunk* está sempre pronto para ser colocado em produção
+
+
+   main (trunk):  ──●──●──●──●──●──●──●──●──●──●──
+                    ↑  ↑  ↑  ↑  ↑  ↑  ↑  ↑  ↑  ↑
+                    │  │  │  │  │  │  │  │  │  │
+   branches:        ●  ●  ●  ●  ●  ●  ●  ●  ●  ●
+                 (each lives < 1-2 days)
+
+#####################################################################################
+COMO FUNCIONA
+
+>equenas Alterações, Fusões Rápidas
+
+   # Criar uma branch de curta duração
+   $ git checkout main
+   $ git pull
+   $ git checkout -b add-logout-button
+   
+   # Efetuar uma alteração pequena e focada
+   # ... editar ficheiros ...
+   $ git add .
+   $ git commit -m "Adicionar botão de terminar sessão ao cabeçalho"
+   
+   # Fazer push e criar um PR
+   $ git push -u origin add-logout-button
+   
+   # Merge no próprio dia (após revisão)
+   # Depois, eliminar a branch
+
+
+>Ou Fazer Commit Diretamente
+
+Algumas equipas preferem fazem commits diretamente na main:
+
+   $ git checkout main
+   $ git pull
+   # Efetuar a alteração
+   $ git add .
+   $ git commit -m "Corrigir erro de digitação na mensagem de erro"
+   $ git push
+
+Isto exige disciplina por parte da equipa e do sistema de CI
+
+
+#####################################################################################
+PRÁTICAS CHAVE
+
+1. *Feature Flags*
+
+Envie funcionalidades incompletas protegidas por *flags*:
+
+   // *Feature flag* no código
+   if (featureFlags.newCheckout) {
+   return <NewCheckoutFlow />;
+   }
+   return <OldCheckoutFlow />;
+   
+Vantagens:
+   
+   * Integração de trabalho incompleto
+   * Lançamento gradual
+   * Reversão facilitada
+   * Testes A/B
+
+2. *Branches* por abstração
+
+Para grandes mudanças, crie uma camada de abstração:
+   
+   Passo 1: Criar abstração
+   ┌──────────────────────┐
+   │  Abstraction Layer   │
+   ├──────────────────────┤
+   │   Old Implementation │
+   └──────────────────────┘
+   
+   Passo 2: Construir detrás da abstração
+   ┌──────────────────────┐
+   │  Abstraction Layer   │
+   ├──────────────────────┤
+   │ Old │ New (disabled) │
+   └──────────────────────┘
+   
+   Passo 3: Mudar para o que foi criado
+   ┌──────────────────────┐
+   │  Abstraction Layer   │
+   ├──────────────────────┤
+   │     New (active)     │
+   └──────────────────────┘
+   
+   Remover 4: Remover conteúdo antigo
+   ┌──────────────────────┐
+   │  New Implementation  │
+   └──────────────────────┘
+
+
+3. CI/CD Forte
+
+Cada *commit* aciona:
+
+   * Testes automatizados
+   * *Linting*
+   * Verificação da *build*
+   * Análises de segurança
+   * *Deployment* para o ambiente de *staging*
+
+
+4. Rever código rapidamente
+
+   * PRs pequenos = revisões rápidas
+   * Verificações automáticas reduzem trabalho manual
+   * Programação em pares pode substituir revisões formais
+
+
+#####################################################################################
+TRUNK BASED VS GIT-FLOW
+   
+   Trunk-Based	                  | Gitflow
+   -------------------------------------------------------------------------------
+   Uma *branch* principal	      | Múltiplas *branches* de longa duração
+   *Branches* de curta duração	| *Branches* de funcionalidades de longa duração
+   Implementação contínua	      | Lançamentos agendados
+   *Feature flags*	            | Ramificações de funcionalidades
+   Simples	                     | Complexo
+   Exige elevada disciplina	   | Oferece maior estrutura
+
+
+#####################################################################################
+ESTRATÉGIAS DE LANÇAMENTO
+
+>Lançamento contínuo
+
+Cada build nova vai para a produção:
+   
+   commit → tests → staging → production
+            (automatic if green/new)
+
+
+>Release Branches (se necessário)
+
+Para lançamentos com versões, criar *branches* do *trunk*:
+   
+   main:      ──●──●──●──●──●──●──●──
+                   ↓        ↓
+   release:       1.0      1.1
+   
+*Release branches* apenas recebem *fixes*, não funcionalidades novas.
+
+#####################################################################################
+ESCALAR DESENVOLVIMENTO BASEADO EM TRUNK
+
+>Para Equipas Grandes
+
+   * Uma CI robusta é essencial
+   * Utilize *feature flags* de forma extensiva
+   * Considere uma abordagem de *trunk* à escala, com *branches* de lançamento
+   * Testes automatizados a todos os níveis
+
+>Para repositórios únicos/pequenos
+   
+   # Executar apenas os testes afetados
+   $ npm test --affected
+   
+   # Compilar apenas os pacotes alterados
+   $ npm build --affected
+
+
+>Guias consoante o tamanho das equipas
+   
+   Dimensão da Equipa	| Abordagem
+   ------------------------------------------------------------------------
+   1-5	               | Possibilidade de *commits* diretos no *trunk*
+   5-20	               | *Branches* de curta duração com *Pull Requests*
+   20+	               | *Branches* curtas + CI robusta + *feature flags*
+
+Benefícios:
+   
+   * Integração mais rápida: Sem o inferno dos *merges*
+   * Entrega contínua: Sempre pronto a colocar em produção
+   * Complexidade reduzida: Menos *branches* para gerir
+   * Colaboração na equipa: Todos veem todas as alterações
+   * Feedback rápido: Problemas detetados imediatamente
+
+#####################################################################################
+DESAFIOS
+
+>Funcionalidades Incompletas
+
+Solução: *Feature flags* (sinalizadores de funcionalidade)
+
+   // Ocultar funcionalidade incompleta
+   if (isFeatureEnabled('new-dashboard')) {
+   showNewDashboard();
+   }
+
+>Alterações Incompatíveis (*Breaking Changes*)
+
+Solução: Padrão *Expand-Contract* (Expandir-Contrair)
+
+   // Passo 1: Expandir (adicionar o novo, manter o antigo)
+   function processPayment(amount, currency = 'USD') { ... }
+   
+   // Passo 2: Migrar as chamadas
+   // ... atualizar todas as chamadas para utilizar a nova assinatura ...
+   
+   // Passo 3: Contrair (remover o antigo)
+   function processPayment(amount, currency) { ... }
+   
+>Velocidade de Revisão de Código
+
+Solução: *Pull Requests* (PRs) pequenos + automatização
+
+   * Os PRs devem ter < 200 linhas
+   * Testes automatizados detetam a maioria dos problemas
+   * Programação em pares para alterações complexas
+
+
+#####################################################################################
+FAZER A MUDANÇA
+
+>A partir de *Feature Branches*
+
+   * Reduzir gradualmente a duração das *branches*
+   * Introduzir *feature flags*
+   * Melhorar o *pipeline* de CI/CD
+   * Formar a equipa nestas práticas
+
+>A partir do Gitflow
+
+   * Deixar de criar *release branches*
+   * Fazer *merge* da *develop* para a *main*
+   * Utilizar apenas a *main* e *branches* de curta duração
+   * Adicionar *feature flags* para trabalho incompleto
+
+
+========================================================================================================================================================================================
+FORKING WORKFLOW
+
+O *Forking Workflow* é o padrão para a contribuição em projetos de código aberto. 
+Em vez de efetuar *push* para um repositório partilhado, cada programador tem o seu próprio *fork*, realizando contribuições através de *pull requests*.
+
+
+#####################################################################################
+COMO FUNCIONA
+
+   ┌─────────────────────────────────────────────────────────┐
+   │                 UPSTREAM (Original Repo)                │
+   │                 github.com/org/project                  │
+   │                                                         │
+   │              ←── Pull Request ←──                       │
+   │                                 ↑                       │
+   └─────────────────────────────────│───────────────────────┘
+                                     │
+                       ┌─────────────┴─────────────┐
+                       │                           │
+   ┌───────────────────┴───────┐   ┌───────────────┴───────┐
+   │     YOUR FORK             │   │   THEIR FORK          │
+   │  github.com/you/project   │   │  github.com/them/...  │
+   │                           │   │                       │
+   │      ↑ push    ↓ clone    │   │                       │
+   └───────────────────────────┘   └───────────────────────┘
+              │
+   ┌──────────┴──────────────────────────────────────────────┐
+   │                    YOUR LOCAL MACHINE                   │
+   │                                                         │
+   │  origin → your fork                                     │
+   │  upstream → original repo                               │
+   └─────────────────────────────────────────────────────────┘
+
+
+#####################################################################################
+GUIA PASSO-A-PASSO
+
+>Passo 1: Criar um *Fork* do Repositório
+
+No GitHub:
+
+   * Aceda ao repositório original
+   * Clique no botão "Fork"
+   * Escolha a sua conta
+
+Agora tem `github.com/you/project`.
+
+
+>Passo 2: Clonar o seu *Fork*
+
+   $ git clone git@github.com:you/project.git
+   $ cd project
+
+
+>Passo 3: Adicionar o Repositório Remoto *Upstream*
+
+   $ git remote add upstream https://github.com/org/project.git
+
+   # Verificar os repositórios remotos
+   $ git remote -v
+   # origin    git@github.com:you/project.git (fetch)
+   # origin    git@github.com:you/project.git (push)
+   # upstream  https://github.com/org/project.git (fetch)
+   # upstream  https://github.com/org/project.git (push)
+
+
+>Passo 4: Sincronizar com o *Upstream*
+
+Antes de começar a trabalhar:
+   
+   $ git fetch upstream
+   $ git checkout main
+   $ git merge upstream/main
+   $ git push origin main
+
+
+>Passo 5: Criar uma *Branch* para a Funcionalidade/Correção
+
+   $ git checkout -b fix-typo-in-readme
+
+
+>Passo 6: Efetuar Alterações
+
+   # Editar ficheiros
+   $ git add README.md
+   $ git commit -m "Corrigir erro de digitação na secção de instalação"
+
+>Passo 7: Fazer *push* para o seu *Fork*
+
+   $ git push -u origin fix-typo-in-readme
+
+
+>Passo 8: Criar um *Pull Request*
+
+No GitHub:
+
+   1- Aceda ao repositório original
+   2- Clique em "New pull request"
+   3- Clique em "compare across forks"
+   4- Selecione o seu *fork* e a *branch*
+   5- Crie o *Pull Request*
+
+
+#####################################################################################
+MANTER O SEU FORK ATUALIZADO
+
+>Sincronização Regular
+
+   # Obter alterações do upstream
+   $ git fetch upstream
+
+   # Fundir na branch main
+   $ git checkout main
+   $ git merge upstream/main
+
+   # Enviar para o seu fork
+   $ git push origin main
+
+>Sincronizar Branch de Funcionalidade
+
+Se a branch do seu PR ficar desatualizada:
+
+   $ git checkout my-feature
+   $ git fetch upstream
+   $ git rebase upstream/main
+   $ git push --force-with-lease origin my-feature
+
+#####################################################################################
+GUIDELINES DE CONTRIBUIÇÃO
+
+A maioria dos projetos tem um ficheiro CONTRIBUTING.md. Leia-o!
+
+Requisitos comuns:
+
+   * Assinar um CLA (Contributor License Agreement)
+   * Seguir o estilo de código
+   * Incluir testes
+   * Atualizar a documentação
+   * Assinar os commits
+
+#####################################################################################
+FAZER BOAS CONTRIBUIÇÕES
+
+>Antes de Começar
+
+   * Verifique problemas existentes: Evite trabalho duplicado
+   * Verifique os *Pull Requests* (PRs) existentes: Alguém poderá já estar a trabalhar nisso
+   * Abra um problema (*issue*): Discuta antes de programar (para alterações de maior dimensão)
+   * Leia o guia de contribuição: Siga as normas do projeto
+
+>A Contribuição
+
+   * Uma tarefa por PR: Foque-se num único problema
+   * Alterações pequenas: Mais fáceis de rever
+   * Inclua testes: Se o projeto os tiver
+   * Atualize a documentação: Se necessário
+   * Siga o estilo: Mantenha a consistência com o código existente
+
+>Descrição do PR
+
+   ## Resumo
+   Breve descrição das alterações.
+   
+   ## *Issues* Relacionadas
+   Resolve a #123
+   
+   ## Alterações
+   - Corrigido erro de digitação no README
+   - Atualizadas as instruções de instalação
+   
+   ## Testes
+   - [ ] Executados os testes existentes
+   - [ ] Adicionados novos testes (se aplicável)
+   
+   ## Lista de Verificação
+   - [ ] Li o ficheiro CONTRIBUTING.md
+   - [ ] Segui o estilo de código
+   - [ ] Os testes passaram
+   - [ ] Documentação atualizada
+
+
+#####################################################################################
+RESPONDER A REVIEWS
+
+Os responsáveis ​​pela manutenção podem solicitar alterações:
+
+   # Efetuar as alterações solicitadas
+   $ git add .
+   $ git commit -m "Responder à revisão: melhorar a mensagem de erro"
+   $ git push
+
+Seja paciente e profissional. Os responsáveis ​​pela manutenção são voluntários!
+
+
+#####################################################################################
+CENÁRIOS COMUNS
+
+>O teu PR tem conflitos
+
+   $ git fetch upstream
+   $ git checkout my-feature
+   $ git rebase upstream/main
+   # Resolve os conflitos
+   $ git add .
+   $ git rebase --continue
+   $ git push --force-with-lease
+
+>O responsável solicita um *squash*
+
+   $ git checkout my-feature
+   $ git rebase -i upstream/main
+   # Altera 'pick' para 'squash' nos commits a combinar
+   # Guarda e edita a mensagem combinada
+   $ git push --force-with-lease
+
+>Precisas de atualizar a tua *branch*
+
+   $ git checkout my-feature
+   $ git fetch upstream
+   $ git rebase upstream/main
+   $ git push --force-with-lease
+
+#####################################################################################
+BOAS PRÁTICAS DE FORKING
+
+>Mantenha a branch `main` limpa
+
+Não faça commits na `main` do seu *fork*:
+
+   * Utilize *feature branches*
+   * A `main` deve espelhar o *upstream*
+   * Facilita a sincronização
+
+>Elimine branches integradas (*merged*)
+
+   # Local
+   $ git branch -d my-merged-feature
+   
+   # Remoto
+   $ git push origin --delete my-merged-feature
+
+>Utilize nomes descritivos para as *branches*
+
+   fix/issue-123-login-bug
+   feature/add-dark-mode
+   docs/update-api-reference
+
+#####################################################################################
+FORKS MÚLTIPLOS
+
+Se contribuir para muitos projetos:
+
+   # Clonar cada um
+   $ git clone git@github.com:you/project-a.git
+   $ git clone git@github.com:you/project-b.git
+   
+   # Cada um tem o seu próprio upstream
+   $ cd project-a
+   $ git remote add upstream https://github.com/org/project-a.git
+   
+   $ cd project-b
+   $ git remote add upstream https://github.com/other-org/project-b.git
+
+
+#####################################################################################
+SUMÁRIO
+
+   * O *fork* cria a sua cópia pessoal no GitHub
+   * Clone o seu fork e adicione o repositório remoto original
+   * Sincronizar com o repositório original antes de começar a trabalhar
+   * Trabalhar em *branches* de funcionalidades
+   * Envie alterações para o seu *fork* e faça pull requests para o repositório original
+   * Mantenha o *branch* principal do seu *fork* sincronizado com o repositório original
+   * Siga as orientações de contribuição do projeto
+   * Seja paciente e profissional com os responsáveis pela manutenção
+
+========================================================================================================================================================================================
+
+
+
 
