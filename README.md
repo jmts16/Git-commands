@@ -5294,7 +5294,1073 @@ SUMÁRIO
    * Seja paciente e profissional com os responsáveis pela manutenção
 
 ========================================================================================================================================================================================
+REBASING VS MERGING
+
+*Rebasing* e *merging* são duas formas de integrar mudanças entre *branches*. Entender quando aplicar cada método é crucial para manter uma história limpa no Git.
+
+#####################################################################################
+DIFERENÇAS
+
+>Merge
+
+Cria um novo *commmit* que combina as duas *branches*:
+   
+   Antes:
+      main:    A ← B ← C
+                    \
+      feature:       D ← E
+      
+   Depois do merge:
+      main:    A ← B ← C ← ← ← M
+                    \       /
+      feature:       D ← E ←┘
+
+>Rebase
+
+Reaplica *commits* sobre outro *branch*:
+
+   Antes:
+      main:    A ← B ← C
+                    \
+      feature:       D ← E
+   
+   Após rebase:
+      main:    A ← B ← C
+                        \
+      feature:           D' ← E'
+
+Os commits D e E são reaplicados como D' e E' sobre o C.
 
 
+#####################################################################################
+QUANDO UTILIZAR CADA
+
+Use Merge quando:
+
+   Cenário                                        | Porquê
+   -----------------------------------------------------------------------------------------------
+   Integrar branches partilhados                  | Preserva o histórico completo
+   Sucursais públicos/partilhados                 | Seguro; não reescreve o histórico
+   Quiser visualizar o histórico de um branch     | O commit de merge indica o ponto de integração
+   Trabalhar com outras pessoas no mesmo branch   | Gera menos confusão
+
+Utilize o Rebase quando:
+   Cenário                                            | Porquê
+   -----------------------------------------------------------------------------------------------
+   Limpar um branch pessoal                           | Cria um histórico linear
+   Antes de realizar o merge de um *feature branch*   | Histórico de *Pull Request* mais limpo
+   Atualizar a partir do branch principal (main)      | Evita commits de merge desnecessários
+   Quiser um histórico linear                         | Mais fácil de ler
 
 
+#####################################################################################
+REBASE BÁSICO
+
+   # On feature branch
+   $ git checkout feature
+   $ git rebase main
+
+Isto reaplica `feature` em cima do `main`.
+
+>O que acontece:
+
+   1- O Git encontra o antepassado comum
+   2- Guarda os teus *commits* temporariamente
+   3- Repõe o estado da *branch* de destino
+   4- Reaplica os teus *commits*, um a um
+   5- Ficas com novos *commits* (novos *hashes*)
+
+
+#####################################################################################
+FLUXO DE TRABALHO COM REBASE
+
+
+>Manter a *Branch* de Funcionalidade Atualizada:
+
+   # Na *branch* de funcionalidade
+   $ git fetch origin
+   $ git rebase origin/main
+   
+   # *Push* (forçado, uma vez que o histórico foi alterado)
+   $ git push --force-with-lease
+
+>Antes de fazer *merge* de um PR
+
+   # Garante que a tua *branch* está atualizada
+   $ git checkout feature
+   $ git fetch origin
+   $ git rebase origin/main
+   
+   # Resolve eventuais conflitos
+   # Depois, faz *push*
+   $ git push --force-with-lease
+   
+   # Agora, o PR está pronto para uma fusão limpa
+
+
+#####################################################################################
+FLUXO DE TRABALHO COM MERGE
+
+>Fundir a *main* na *feature*
+
+   $ git checkout feature
+   $ git merge main
+   # Resulta num *commit* de fusão
+
+>Fundir a *feature* na *main*
+
+   $ git checkout main
+   $ git merge feature
+   # ou sem *fast-forward*
+   $ git merge --no-ff feature
+
+
+#####################################################################################
+RESOLVER CONFLITOS
+
+>Durante um Rebase
+
+   $ git rebase main
+   # CONFLITO!
+   
+   # Corrija o conflito nos ficheiros
+   $ git add conflicted-file.js
+   
+   # Continue o rebase
+   $ git rebase --continue
+   
+   # Ou cancele, se a situação estiver demasiado confusa
+   $ git rebase --abort
+
+>Durante um Merge
+   
+   $ git merge feature
+   # CONFLITO!
+   
+   # Corrija o conflito
+   $ git add conflicted-file.js
+   
+   # Conclua o merge
+   $ git commit
+
+
+#####################################################################################
+REGRA DE OURO DE REBASING
+
+>Nunca fazer *rebase* em *branches* públicos ou partilhados!
+   
+   # NUNCA faças isto:
+   $ git checkout main
+   $ git rebase feature  # ❌ Reescreve o histórico da *main*!
+
+>Fazer *rebase* apenas em *branches* que:
+
+   * Sejam estritamente locais
+   * Sejam a tua *feature branch* pessoal
+   * Não tenham sido partilhadas/*pushed* (ou, caso contrário, terás de fazer um *force push* apenas no TEU *fork*)
+
+
+#####################################################################################
+COMPARAR HISTÓRICOS
+
+>Histórico de *merge*
+
+   git log --oneline --graph
+   
+   *   e7f8g9h (HEAD -> main) Merge branch 'feature'
+   |\
+   | * d5e6f7g Add feature part 2
+   | * c4d5e6f Add feature part 1
+   |/
+   * b3c4d5e Previous work
+   * a2b3c4d Initial commit
+
+>Histórico de *rebase*
+
+   git log --oneline --graph
+   
+   * d5e6f7g (HEAD -> main) Add feature part 2
+   * c4d5e6f Add feature part 1
+   * b3c4d5e Previous work
+   * a2b3c4d Initial commit
+
+Linear, sem *commits* de *merge*
+
+
+#####################################################################################
+PULL COM REBASE
+
+Em vez de fazer um *merge* ao efetuar um *pull*:
+
+   # *Pull* predefinido (faz *merge*)
+   $ git pull origin main
+   
+   # *Pull* com *rebase* (mais limpo)
+   $ git pull --rebase origin main
+
+Configurar como predefinição:
+
+   $ git config --global pull.rebase true
+
+
+#####################################################################################
+PRÓS E CONTRAS
+
+>Merge
+
+Vantagens:
+   * Seguro para branches partilhados
+   * Preserva o histórico completo
+   * Resolução de conflitos simples (feita de uma só vez)
+   * Não destrutivo
+
+Desvantagens:
+   * Cria commits de *merge*
+   * O histórico pode tornar-se confuso
+   * Mais difícil de ler um histórico linear
+
+>Rebase
+
+Vantagens:
+   * Histórico limpo e linear
+   * Mais fácil de compreender
+   * Sem commits de *merge*
+   * Melhor para a utilização de *bisect*
+
+Desvantagens:
+   * Reescreve o histórico (perigoso se for partilhado)
+   * Pode ser confuso para principiantes
+   * Exige a resolução de conflitos em cada commit
+   * Requer um *force push*
+
+
+#####################################################################################
+CONVENÇÕES DE EQUIPA
+
+>Definir uma estratégia de equipa:
+
+   Estratégia                             | Quando utilizar
+   ------------------------------------------------------------------------------
+   Mesclar sempre                         | Simples, seguro, funciona para todos
+   Sempre rebase                          | Histórico limpo, pessoal disciplinado
+   Rebase da *feature*, merge na *main*   | O melhor dos dois mundos
+
+
+#####################################################################################
+SUMÁRIO
+
+* *Merge* combina branches com um commit de fusão
+* *Rebase* reproduz commits em cima de outra branch
+* *Merge* preserva o histórico, rebase cria um histórico linear
+* Nunca fazer *rebase* de *branches* públicas/partilhadas
+* Utilize o *rebase* para manter *feature branches* atualizadas
+* Utilize o *merge* para integrar *features* no *main*
+* Escolha com base nas convenções da equipa e na situação
+
+
+========================================================================================================================================================================================
+REBASE INTERATIVO
+
+O *rebase* interativo é uma ferramenta poderosa para reescrever o histórico de *commits*. 
+Pode agrupar, reordenar, editar e até eliminar *commits* antes de partilhar o seu trabalho.
+
+
+#####################################################################################
+O QUE É O REBASE INTERATIVO?
+
+O *interactive rebase* (`git rebase -i`) permite-lhe modificar *commits*:
+   
+   * *Squash*: Combinar vários *commits* num só
+   * *Reword*: Alterar as mensagens dos *commits*
+   * *Edit*: Modificar o conteúdo de um *commit*
+   * *Reorder*: Alterar a ordem dos *commits*
+   * *Drop*: Remover *commits* por completo
+   * *Fixup*: Combinar *commits* (*squash*) sem manter a mensagem
+
+
+#####################################################################################
+COMEÇAR COM O REBASE INTERATIVO
+
+   # Rebase os últimos 3 commits
+   $ git rebase -i HEAD~3
+   
+   # Rebase de commit específico (sem o incluir)
+   $ git rebase -i abc123
+   
+   #Rebase para main
+   $ git rebase -i main
+
+
+#####################################################################################
+EDITOR INTERATIVO
+
+Ao correr `run git rebase -i HEAD~3`, é aberto um editor:
+
+   pick abc1234 Add user model
+   pick def5678 Add user validation
+   pick 789abcd Fix typo in user model
+   
+   # Rebase 123abc4..789abcd onto 123abc4 (3 commands)
+   #
+   # Commands:
+   # p, pick = use commit
+   # r, reword = use commit, but edit the commit message
+   # e, edit = use commit, but stop for amending
+   # s, squash = use commit, but meld into previous commit
+   # f, fixup = like "squash", but discard this commit's log message
+   # x, exec = run command (the rest of the line) using shell
+   # d, drop = remove commit
+   #
+   # These lines can be re-ordered; they are executed from top to bottom.
+   #
+   # If you remove a line here THAT COMMIT WILL BE LOST.
+
+
+#####################################################################################
+SQUASHING COMMITS
+
+Combina *múltiplos* commits num só
+
+>Antes:
+   pick abc1234 Add user model
+   pick def5678 Add user validation
+   pick 789abcd Fix typo in user model
+   
+>Depois (combina tudo no primeiro):
+   pick abc1234 Add user model
+   squash def5678 Add user validation
+   squash 789abcd Fix typo in user model
+
+>Guarda e fecha. Irá surgir um novo editor para escrever a mensagem combinada:
+
+   # This is a combination of 3 commits.
+   # This is the 1st commit message:
+   
+   Add user model
+   
+   # This is the commit message #2:
+   
+   Add user validation
+   
+   # This is the commit message #3:
+   
+   Fix typo in user model
+   
+   # Please enter the commit message for your changes.
+
+>Edita para:
+
+   Add user model with validation
+   
+   - Created User class
+   - Added email validation
+   - Added password validation
+
+#####################################################################################
+USAR FIXUP
+
+Semelhante ao *squash*, mas descarta a mensagem do *commit*:
+
+   pick abc1234 Add user model
+   fixup def5678 fix typo
+   fixup 789abcd another fix
+
+O resultado contém apenas a mensagem "Adicionar modelo de utilizador".
+
+>Criar *commits* de *fixup*
+   
+   # Criar uma correção para um *commit* anterior
+   git commit --fixup=abc1234
+   
+   # Mais tarde, aplicar o *autosquash*
+   git rebase -i --autosquash main
+
+O Git marca automaticamente os *commits* de correção com *fixup*.
+
+
+#####################################################################################
+EDITAR COMMITS
+
+Pára e modifica um commit:
+   
+   pick abc1234 Add user model
+   edit def5678 Add validation
+   pick 789abcd Add tests
+
+O Git pára em `def5678`. É possível:
+
+   # Fazer mudanças
+   # ...
+   
+   # Amendar o commit
+   $ git add .
+   $ git commit --amend
+   
+   # Continuar o rebase
+   $ git rebase --continue
+
+
+#####################################################################################
+REORDENAR COMMITS
+
+Simplesmente modifica a ordem:
+
+Antes:
+
+   pick abc1234 Third feature
+   pick def5678 First feature
+   pick 789abcd Second feature
+
+Depois:
+
+   pick def5678 First feature
+   pick 789abcd Second feature
+   pick abc1234 Third feature
+
+
+#####################################################################################
+ELIMINAR COMMITS
+
+É possível remover um commit por inteiro:
+
+   pick abc1234 Add feature
+   drop def5678 Debug code (remove this)
+   pick 789abcd Add tests
+
+Ou apenas apaga a linha para o mesmo efeito.
+
+
+#####################################################################################
+FLUXOS DE TRABALHO COMUNS
+
+>Limpar antes de um Pull Request
+   
+   # Ver os teus commits
+   $ git log --oneline main..HEAD
+   
+   # Rebase interativo
+   $ git rebase -i main
+   
+   # Agrupar commits relacionados
+   # Reformular mensagens pouco claras
+   # Remover commits de depuração ou de trabalho em progresso (WIP)
+   
+   # Envio forçado (force push)
+   $ git push --force-with-lease
+
+>Combina *commits* WIP (Work-in-progress)
+
+Antes:
+   WIP: start feature
+   WIP: more work
+   WIP: almost done
+   Fix bug
+   Add tests
+
+Depois:
+   Add new feature with tests
+
+>Separar um *commit*
+
+Usa o `edit` para parar num *commit*, e depois:
+
+   # Repor o commit (manter as alterações)
+   git reset HEAD~1
+   
+   # Criar vários commits
+   git add part1.js
+   git commit -m "Adicionar parte 1"
+   
+   git add part2.js
+   git commit -m "Adicionar parte 2"
+   
+   # Continuar
+   git rebase --continue
+
+#####################################################################################
+LIDAR COM CONFLITOS
+
+Durante um *rebase* interativo, poderão surgir conflitos:
+
+   # Corrigir conflitos
+   git add conflicted-file.js
+   
+   # Continuar
+   git rebase --continue
+   
+   # Ou cancelar tudo
+   git rebase --abort
+
+
+#####################################################################################
+CONSELHOS DE SEGURANÇA
+
+>Cria um cópia de segurança de um *branch*
+   
+   $ git branch backup-before-rebase
+   $ git rebase -i HEAD~5
+   # Se algo correr mal:
+   $ git checkout backup-before-rebase
+
+>Utiliza o Reflog
+
+Se cometer um erro:
+
+   # Encontrar o ponto onde estava anteriormente
+   $ git reflog
+   
+   # Repor para esse ponto
+   $ git reset --hard HEAD@{5}
+
+>Nunca fazer *rebase* de *commits* que já foram enviados (*pushed*)
+
+A menos que se trate da sua ramificação pessoal e vá efetuar um *force push*.
+
+
+#####################################################################################
+FUNCIONALIDADE AUTO-SQUASH
+
+>Para *squashing* automático:
+
+   # Criar um *commit* para ser incorporado (*squashed*) no abc123
+   $ git commit --fixup abc123
+   
+   # Criar um *commit* com uma mensagem para incorporar (*squash*)
+   $ git commit --squash abc123
+   
+   # Executar *rebase* com *autosquash*
+   $ git rebase -i --autosquash main
+
+O Git ordena e marca automaticamente os *commits* do tipo *fixup*/*squash*.
+
+>Configurar como predefinição:
+
+   $ git config --global rebase.autosquash true
+
+
+#####################################################################################
+SUMÁRIO
+
+   * *Rebase* interativo reescreve o histórico de *commits*;
+   * Utilize `git rebase -i HEAD~n` para começar;
+   * *pick*: Mantem o commit como está
+   * *squash/fixup*: Combina com o anterior
+   * *reword*: Altera a mensagem
+   * *edit*: Pára para modificar
+   * *drop*: Remove commit
+   * Limpe antes de partilhar (PRs)
+   * Nunca efetuar rebase do histórico partilhado/público
+   * Utilize `--autosquash` para *commits* de correção(*fixup*)
+
+
+========================================================================================================================================================================================
+SELEÇÃO DE COMMITS
+
+O *cherry-pick* permite aplicar *commits* específicos de uma *branch* noutra, sem fundir a *branch* inteira. 
+É como colher cerejas individuais de uma árvore.
+
+
+#####################################################################################
+O QUE É CHERRY-PICKING?
+
+O *cherry-pick* copia um *commit* para a sua *branch* atual:
+   
+   Antes:
+   
+   main:    A ← B ← C
+                 \
+   feature:       D ← E ← F
+   
+   Depois de fazer cherry-pick de E para main:
+   
+   main:    A ← B ← C ← E'
+                 \
+   feature:       D ← E ← F
+
+Nota: E' é um novo *commit* com as mesmas mudanças que E, mas com um *hash* diferente.
+
+
+#####################################################################################
+CHERRY-PICK BÁSICO
+   
+   # Mudar para o *branch* de destino
+   $ git checkout main
+   
+   # Aplicar um *commit* específico
+   $ git cherry-pick abc1234
+
+Isto aplica as alterações do commit `abc1234` ao seu *branch* atual.
+
+
+#####################################################################################
+OPÇÕES DE CHERRY-PICK
+
+>Múltiplos *Commits*
+
+   # Selecionar múltiplos commits
+   $ git cherry-pick abc1234 def5678 789abcd
+   
+   # Selecionar um intervalo (exclui o primeiro commit)
+   $ git cherry-pick abc1234..def5678
+   
+   # Selecionar um intervalo (inclui o primeiro commit)
+   $ git cherry-pick abc1234^..def5678
+
+>Sem Criar um Commit
+
+   # Aplicar alterações, mas sem criar um commit
+   $ git cherry-pick --no-commit abc1234
+   
+   # Agora pode modificar ou combinar com outras alterações
+   $ git commit -m "Mensagem personalizada"
+
+>Preservar a Autoria Original
+   
+   # Manter o autor original (comportamento predefinido)
+   $ git cherry-pick abc1234
+   
+   # Adicionar assinatura (sign-off)
+   $ git cherry-pick -s abc1234
+
+>Registar o Commit Original
+
+   # Adicionar uma nota sobre o commit original
+   $ git cherry-pick -x abc1234
+   # Mensagem: "Cherry-picked from commit abc1234"
+
+
+#####################################################################################
+QUANDO UTILIZAR CHERRY-PICK
+
+>Cenário 1: Aplicação de um *hotfix* em várias *branches*
+
+   # A correção encontra-se na *branch* 'develop'
+   # abc1234 - Correção de uma falha de segurança crítica
+   
+   # Aplicar na *branch* de produção
+   $ git checkout production
+   $ git cherry-pick abc1234
+   
+   # Aplicar na *branch* de *release*
+   $ git checkout release/2.0
+   $ git cherry-pick abc1234
+
+>Cenário 2: Importar funcionalidades específicas de uma *feature branch*
+
+   # A *feature branch* contém:
+   # abc1234 - Adicionar validação (pretendido)
+   # def5678 - WIP: outras alterações (não pretendido)
+   # 789abcd - Adicionar testes (pretendido)
+   
+   $ git checkout main
+   $ git cherry-pick abc1234 789abcd
+
+>Cenário 3: Recuperar trabalho perdido
+
+   # Encontrado um *commit* órfão no *reflog*
+   $ git reflog
+   # abc1234 HEAD@{10}: commit: Trabalho importante
+   
+   # Aplicar na *branch* atual
+   $ git cherry-pick abc1234
+
+>Cenário 4: *Backport* para uma versão anterior
+
+   # A correção existe na v3
+   # É necessário aplicá-la na *branch* de manutenção da v2
+   
+   $ git checkout v2-maintenance
+   $ git cherry-pick abc1234
+
+
+#####################################################################################
+LIDAR COM CONFLITOS
+
+Se o `cherry-pick` criar um conflito:
+
+   $ git cherry-pick abc1234
+   # CONFLITO!
+   
+   # Opção 1: Resolver e continuar
+   # Editar os ficheiros em conflito
+   $ git add ficheiro-resolvido.js
+   $ git cherry-pick --continue
+   
+   # Opção 2: Abortar
+   $ git cherry-pick --abort
+   
+   # Opção 3: Ignorar este commit
+   $ git cherry-pick --skip
+
+
+#####################################################################################
+CHERRY-PICK VS MERGE VS REBASE
+
+   Método	      | Caso de uso
+   -----------------------------------------------------
+   Merge	         | Integrar um ramo completo
+   Rebase	      | Mover/reaplicar commits noutro ramo
+   Cherry-pick	   | Copiar commits específicos
+
+>Quando NÃO utilizar o *Cherry-pick*
+   
+   * Se precisar do *branch* completo → Utilize o *merge*
+   * Se estiver a atualizar o seu *branch* → Utilize o *rebase*
+   * Se os *commits* dependerem uns dos outros → Aplique o *cherry-pick* a todos eles
+
+
+#####################################################################################
+CHERRY-PICK E MERGE COMMITS
+
+Os *commits* de *merge* têm dois progenitores. Deve especificar a diferença (*diff*) de qual progenitor pretende utilizar:
+   
+   # -m 1 significa "relativamente ao primeiro progenitor"
+   $ git cherry-pick -m 1 hash-do-commit-de-merge
+
+Normalmente:
+
+-m 1: Alterações provenientes da *branch* fundida (*merged branch*)
+-m 2: Alterações provenientes da *branch* de base (*base branch*)
+
+
+#####################################################################################
+MONITORIZAR CHERRY-PICKS
+
+>Adicionar referência numa mensagem
+
+   $ git cherry-pick -x abc1234
+
+Adiciona:
+   Original commit message
+
+   (cherry picked from commit abc1234)
+
+>Usar Git Notes
+
+   # Adicionar uma nota ao commit
+   $ git notes add -m "Cherry-picked from feature branch"
+
+
+#####################################################################################
+ERROS COMUNS
+
+Se fizer *cherry-pick* da mesma mudança duas vezes, poderão surgir conflitos:
+
+
+   main: ... E' ...   (cherry-picked E)
+             ↓
+   Merge feature with original E
+             ↓
+   Conflict: Same changes exist twice!
+
+
+Faça *merge* ou *rebase* se pretender fundir a *branch* mais tarde.
+
+
+#####################################################################################
+BOAS PRÁTICAS
+
+* Utilize com moderação: O *cherry-pick* é poderoso, mas pode causar confusão.
+* Documente: Utilize a opção `-x` para registar a origem.
+* Considere alternativas: *Merge* ou *rebase* poderão ser opções melhores.
+* Teste minuciosamente: O código importado via *cherry-pick* poderá não incluir todas as dependências.
+* Evite *merges* duplicados: Tenha cuidado caso a *branch* venha a ser integrada mais tarde.
+
+
+#####################################################################################
+SUMÁRIO
+
+* O *cherry-pick* copia *commits* específicos para a *branch* atual
+* Utilize `git cherry-pick <hash>` para *commits* individuais
+* Utilize intervalos para múltiplos *commits*
+* Utilize a opção `-x` para documentar a origem dos *commits*
+* Trate os conflitos da mesma forma que num *merge*
+* Útil para *hotfixes*, *backports* e alterações seletivas
+* Tenha atenção às dependências e a futuros *merges*
+
+
+========================================================================================================================================================================================
+GIT STASH
+
+O `git stash` coloca as suas alterações temporariamente de parte, permitindo-lhe trabalhar noutra coisa e, mais tarde, voltar e reaplicá-las.
+
+
+#####################################################################################
+O QUE É STASHING?
+
+O *stashing* é como colocar o trabalho em curso numa gaveta:
+
+   Working Directory                 Stash
+   ┌────────────────┐               ┌────────────────┐
+   │  Modified      │               │                │
+   │  files         │ ──git stash──→│  Saved for     │
+   │  (WIP)         │               │  later         │
+   └────────────────┘               └────────────────┘
+          ↓                                ↓
+     (clean state)                   (retrieve when ready)
+
+
+#####################################################################################
+QUANDO FAZER STASHING?
+
+   Cenário	                                 | Porquê usar o *stash*?
+   --------------------------------------------------------------------------------------------------------
+   Mudar de *branch* a meio do trabalho	   | Não é possível mudar se existirem conflitos não consolidados
+   Necessidade de fazer *hotfix*	            | Guardar o trabalho em curso, corrigir o erro, retomar
+   Efetuar *pull* com alterações locais	   | Guardar no *stash*, efetuar *pull*, recuperar do *stash*
+   Testar sem as suas alterações	            | Remover temporariamente o trabalho em curso
+   Experimentar	                           | Guardar o estado atual antes de testar algo novo
+
+
+#####################################################################################
+STASHING BÁSICO
+
+>Armazena mudanças
+
+   # Guardar ficheiros monitorizados e modificados
+   $ git stash
+   
+   # Guardar com uma mensagem
+   $ git stash save "WIP: autenticação de utilizador"
+   # ou
+   $ git stash push -m "WIP: autenticação de utilizador"
+
+>O que é armazenado
+
+Por predefinição, o `stash` guarda:
+
+   Ficheiros monitorizados modificados
+   Alterações preparadas (*staged*)
+
+Não são guardados no `stash` por predefinição:
+
+   Ficheiros não monitorizados
+   Ficheiros ignorados
+
+>Incluir ficheiros não monitorizados
+
+   # Incluir ficheiros não monitorizados
+   $ git stash -u
+   $ git stash --include-untracked
+   
+   # Incluir ficheiros não monitorizados E ignorados
+   $ git stash -a
+   $ git stash --all
+
+
+#####################################################################################
+VER STASHES
+
+   # Listar todas as stashes
+   $ git stash list
+
+Output:
+   
+   stash@{0}: WIP on main: abc1234 Latest commit
+   stash@{1}: On feature: def5678 Working on login
+   stash@{2}: WIP on main: 789abcd Fix bug
+
+>Vêr o conteûdo de uma *stash*
+
+   # Mostrar resumo do stash mais recente
+   $ git stash show
+   
+   # Mostrar a diferença completa
+   $ git stash show -p
+   
+   # Mostrar um stash específico
+   $ git stash show stash@{2}
+   $ git stash show -p stash@{2}
+
+
+#####################################################################################
+RECUPERAR ALTERAÇÕES ARMAZENADAS
+
+>Pop (Aplicar e Remover)
+
+   # Aplicar o stash mais recente e removê-lo da lista de stashes
+   $ git stash pop
+   
+   # Aplicar um stash específico
+   $ git stash pop stash@{2}
+
+>Apply (Manter no Stash)
+
+   # Aplicar o stash mais recente, mas mantê-lo na lista de stashes
+   $ git stash apply
+   
+   # Aplicar um stash específico
+   $ git stash apply stash@{1}
+
+
+>Diferença entre *Pop* e *Apply*:
+
+   Comando	   | Ação
+   -----------------------------------------
+   pop	      | Aplicar + eliminar o stash
+   apply	      | Aplicar, manter o stash
+
+Utilize `apply` quando puder vir a precisar do stash novamente.
+
+
+#####################################################################################
+OPERAÇÕES DE STASH
+
+>Criar uma branch a partir de um stash
+
+   # Criar uma nova branch e aplicar o stash
+   $ git stash branch my-feature stash@{0}
+
+Isto:
+
+1- Cria uma branch a partir do commit onde o stash foi guardado
+2- Aplica o stash
+3- Remove o stash, caso a operação seja bem-sucedida
+
+>Remover um stash
+
+   # Eliminar um stash específico
+   $ git stash drop stash@{0}
+   
+   # Eliminar todos os stashes
+   $ git stash clear
+
+
+#####################################################################################
+STASHING PARCIAL
+
+>Guardar apenas ficheiros específicos
+
+   # Guardar apenas ficheiros específicos
+   $ git stash push -m "guardar readme" README.md
+   
+   # Guardar vários ficheiros
+   $ git stash push -m "guardar configurações" config.js settings.json
+
+>Guardar de forma interativa
+
+   $ git stash -p
+   # ou
+   $ git stash push -p
+
+O Git pergunta sobre cada alteração:
+
+   `Stash this hunk [y,n,q,a,d,s,e,?]?`
+
+`y`: Guardar este bloco
+`n`: Não guardar este bloco
+`s`: Dividir em blocos mais pequenos
+`q`: Sair (guardar os blocos selecionados)
+
+
+#####################################################################################
+STASH E STAGE
+
+>Manter Alterações Preparadas
+
+   # Guardar apenas as alterações não preparadas (manter as preparadas)
+   $ git stash --keep-index
+
+>Recriar a Área de Preparação
+   
+   # Aplicar o stash e recriar a distinção entre alterações preparadas e não preparadas
+   $ git stash apply --index
+
+
+#####################################################################################
+FLUXOS DE TRABALHO COMUNS
+
+>Mudança Rápida de Contexto
+
+   # A trabalhar numa funcionalidade...
+   # Chefe: "Corrige o erro em produção AGORA!"
+   
+   $ git stash push -m "WIP: trabalho na funcionalidade"
+   $ git checkout main
+   $ git pull
+   $ git checkout -b hotfix
+   # ... corrigir o erro ...
+   $ git checkout feature-branch
+   $ git stash pop
+   # Continuar o trabalho na funcionalidade
+
+>Fazer 'pull' com Alterações Locais
+
+   # Tens alterações locais e precisas de fazer 'pull'
+   $ git stash
+   $ git pull
+   $ git stash pop
+   # Resolver conflitos, se existirem
+
+>Testar Sem Alterações
+
+   # Remover temporariamente as tuas alterações
+   $ git stash
+   
+   # Executar testes com código limpo
+   $ npm test
+   
+   # Restaurar as tuas alterações
+   $ git stash pop
+
+
+#####################################################################################
+CONFLITOS DE STASH
+
+Se a aplicação de um *stash* causar conflitos:
+
+   $ git stash pop
+   # CONFLITO!
+   
+   # Resolver conflitos
+   # Editar os ficheiros em conflito
+   $ git add ficheiro-resolvido.js
+   
+   # O *stash* NÃO é removido automaticamente
+   # Remova-o manualmente, caso o conflito esteja resolvido
+   $ git stash drop
+
+
+#####################################################################################
+BOAS PRÁTICAS
+
+>Utilize Mensagens Descritivas
+
+   # Mau
+   $ git stash
+   
+   # Bom
+   $ git stash push -m "WIP: validação do formulário de utilizador, requer testes"
+
+>Não Deixe Acumular Stashes
+
+Os *stashes* são temporários. Utilize-os, não os acumule:
+
+   # Verifique regularmente a lista de stashes
+   $ git stash list
+   
+   # Elimine stashes antigos
+   $ git stash drop stash@{5}
+
+>Considere Fazer um Commit
+
+Para interrupções mais longas, faça um *commit* do seu trabalho em curso:
+   
+   # Crie um commit de WIP
+   $ git commit -am "WIP: trabalho em curso"
+   
+   # Mais tarde, anule o commit, mas mantenha as alterações
+   $ git reset --soft HEAD~1
+   
+
+#####################################################################################
+SUMÁRIO
+
+* O `stash` guarda temporariamente alterações não submetidas
+* Utilize `git stash` para guardar e `git stash pop` para recuperar
+* Inclua ficheiros não rastreados com a opção `-u`
+* Adicione mensagens com `-m "descrição"`
+* Visualize os elementos guardados com `git stash list`
+* Utilize `apply` para manter o conteúdo guardado após a aplicação
+* Utilize `stash -p` para guardar alterações de forma interativa e parcial
+* Não deixe acumular elementos no `stash` — utilize-os ou efetue um *commit*
