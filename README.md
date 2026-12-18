@@ -7007,6 +7007,7 @@ SUMÁRIO
    * Acompanhe o progresso com insights
    * Mantenha os painéis atualizados e arrumados
 
+
 ========================================================================================================================================================================================
 GITHUB ACTIONS
 
@@ -7379,4 +7380,382 @@ SUMÁRIO
    * Consulte as execuções no separador Actions
 
 
+========================================================================================================================================================================================
+CRIAR RELEASES
 
+As Releases do GitHub permitem-lhe empacotar e distribuir versões do seu software. 
+Baseiam-se em tags do Git e oferecem uma forma mais intuitiva de descarregar versões específicas.
+
+
+#####################################################################################
+O QUE SÃO RELEASES
+
+Releases são *snapshots* marcados do seu projeto:
+
+   Repository
+       │
+       ├── v1.0.0 (Release)
+       │   ├── Source code (zip/tar.gz)
+       │   └── Compiled binaries
+       │
+       ├── v1.1.0 (Release)
+       │   ├── Source code
+       │   └── Compiled binaries
+       │
+       └── v2.0.0 (Pre-release)
+           └── Source code (beta)
+
+
+#####################################################################################
+TAGS VS RELEASES
+
+   Etiquetas	                              | Lançamentos
+   ------------------------------------------------------------------------------
+   Funcionalidade do Git	                  | Funcionalidade do GitHub
+   Apenas uma referência para um *commit*	   | Etiqueta + informações adicionais
+   Apenas linha de comandos	               | Interface Web
+   Sem ficheiros anexos	                     | Possibilidade de anexar binários
+   Sem notas de lançamento	                  | Notas de lançamento completas
+
+Os lançamentos são construídos com base em etiquetas.
+
+
+#####################################################################################
+CRIAR TAGS
+
+>Tags ligeiras
+
+   # Um simples ponteiro para um commit
+   $ git tag v1.0.0
+   $ git push origin v1.0.0
+
+
+>Tags anotadas (recomendado)
+
+   # Tag com messagem, autor, date
+   $ git tag -a v1.0.0 -m "Release version 1.0.0"
+   $ git push origin v1.0.0
+
+
+>Tag de um commit específico
+
+   $ git tag -a v1.0.0 abc1234 -m "Release 1.0.0"
+
+
+>Listar tags
+
+   $ git tag
+   $ git tag -l "v1.*"  # Pattern matching
+
+
+>Apagar tags
+
+   # Local
+   $ git tag -d v1.0.0
+   
+   # Remoto
+   $ git push origin --delete v1.0.0
+
+
+#####################################################################################
+CRIAR UMA RELEASE
+
+>A partir da interface web
+
+   1. Aceda ao repositório
+   2. Clique em "Releases" (barra lateral direita)
+   3. Clique em "Create a new release"
+   4. Escolha ou crie uma *tag*
+   5. Preencha os detalhes
+   6. Anexe ficheiros
+   7. Publique
+
+>A partir da CLI do GitHub
+   
+   # Criar release a partir de uma tag existente
+   $ gh release create v1.0.0 --title "Version 1.0.0" --notes "Release notes here"
+   
+   # Criar tag e release ao mesmo tempo
+   $ gh release create v1.0.0 --generate-notes
+   
+   # Upload dos dados
+   $ gh release create v1.0.0 dist/app.zip dist/app.tar.gz
+   
+   # Criar release rascunho
+   $ gh release create v1.0.0 --draft
+   
+   # Criar pre-release
+   $ gh release create v1.0.0-beta --prerelease
+
+
+#####################################################################################
+COMPONENTES DE UMA RELEASE
+
+>Tag
+
+Identificador de versão (p. ex., v1.0.0).
+
+
+>Título
+
+Nome legível por humanos (p. ex., "Versão 1.0.0 – Novo Painel").
+
+
+>Descrição
+
+Notas de lançamento em Markdown:
+
+   ## Novidades
+   
+   ### Funcionalidades
+   - Adicionado modo escuro (#123)
+   - Novo widget no painel (#456)
+   
+   ### Correções de Erros
+   - Corrigido o *timeout* no início de sessão (#789)
+   - Resolvida fuga de memória (*memory leak*) (#101)
+   
+   ### Alterações Incompatíveis (*Breaking Changes*)
+   - API v1 obsoleta (utilizar a v2)
+   
+   ## Guia de Atualização
+   
+   1. Atualizar dependências
+   2. Executar migrações
+   3. Limpar a cache
+   
+   ## Contribuidores
+   
+   Obrigado a @user1 e @user2 pelas suas contribuições!
+
+
+>Recursos
+
+Anexar ficheiros para transferência:
+
+   * Binários compilados
+   * Instaladores
+   * Documentação
+   * *Checksums*
+
+
+>Indicador de Pré-lançamento
+
+Marcar como pré-lançamento (beta, alpha, RC):
+
+   * Apresenta um aviso aos utilizadores
+   * Não é apresentado como a "versão mais recente"
+
+>Lançamento mais recent
+
+A versão mais recente que não seja um pré-lançamento é marcada como "Mais recente".
+
+
+#####################################################################################
+NOTAS DE LANÇAMENTO GERADAS AUTOMATICAMENTE
+
+O GitHub pode gerar notas a partir de PRs integrados:
+
+>Através da interface web
+
+Clique no botão "Generate release notes".
+
+>Através da CLI
+
+   $ gh release create v1.0.0 --generate-notes
+
+>Configuração
+
+Crie o ficheiro .github/release.yml:
+
+   Changelog:
+     exclude:
+       labels:
+         - skip-changelog
+     categories:
+       - title: Features
+         labels:
+           - feature
+           - enhancement
+       - title: Bug Fixes
+         labels:
+           - bug
+           - bugfix
+       - title: Documentation
+         labels:
+           - documentation
+       - title: Other Changes
+         labels:
+           - "*"
+
+#####################################################################################
+SEMÂNTICA DE VERSÕES
+
+Utilize semântica de versões (SemVer):
+
+   MAJOR.MINOR.PATCH
+   
+   v1.0.0 → v1.0.1 (patch: bug fixes)
+   v1.0.1 → v1.1.0 (minor: new features, backwards compatible)
+   v1.1.0 → v2.0.0 (major: breaking changes)
+
+Versões de Pre-release:
+   
+   v2.0.0-alpha.1
+   v2.0.0-beta.1
+   v2.0.0-rc.1
+   v2.0.0
+
+
+#####################################################################################
+LANÇAMENTOS AUTOMATIZADOS
+
+>GitHub Actions
+
+   name: Release
+   
+   on:
+     push:
+       tags:
+         - 'v*'
+   
+   jobs:
+     release:
+       runs-on: ubuntu-latest
+       steps:
+         - uses: actions/checkout@v4
+   
+         - name: Build
+           run: npm run build
+   
+         - name: Create Release
+           uses: softprops/action-gh-release@v1
+           with:
+             files: |
+               dist/*.zip
+               dist/*.tar.gz
+             generate_release_notes: true
+
+>Entrega contínua
+
+   name: Release on Merge
+   
+   on:
+     push:
+       branches: [main]
+   
+   jobs:
+     release:
+       runs-on: ubuntu-latest
+       steps:
+         - uses: actions/checkout@v4
+           with:
+             fetch-depth: 0
+   
+         - name: Get next version
+           id: version
+           run: echo "version=$(./scripts/next-version.sh)" >> $GITHUB_OUTPUT
+   
+         - name: Create tag
+           run: |
+             git tag v${{ steps.version.outputs.version }}
+             git push origin v${{ steps.version.outputs.version }}
+   
+         - name: Create release
+           uses: softprops/action-gh-release@v1
+           with:
+             tag_name: v${{ steps.version.outputs.version }}
+             generate_release_notes: true
+
+
+#####################################################################################
+FAZER DOWNLOAD DE RELEASES
+
+>A partir da interface web
+
+   1. Aceda à página de Lançamentos
+   2. Localize a versão
+   3. Transfira o código-fonte ou os recursos
+
+>A partir da CLI
+
+   # Listar releases
+   $ gh release list
+   
+   # Download dos ficheiros
+   $ gh release download v1.0.0
+   
+   # Download de um ficheiro específico
+   $ gh release download v1.0.0 --pattern "*.zip"
+
+>De URLs diretos
+
+   # Source code
+   https://github.com/owner/repo/archive/refs/tags/v1.0.0.zip
+   
+   # Specific asset
+   https://github.com/owner/repo/releases/download/v1.0.0/app.zip
+   
+   # Latest release
+   https://github.com/owner/repo/releases/latest
+
+
+#####################################################################################
+BOAS PRÁTICAS DE RELEASES
+
+>Versionamento Consistente
+
+Utilize o versionamento semântico de forma consistente.
+
+
+>Notas de Lançamento Significativas
+
+   * Liste todas as alterações
+   * Destaque alterações que quebram a compatibilidade
+   * Inclua instruções de atualização
+   * Agradeça aos colaboradores
+
+
+>Testar Antes do Lançar
+
+Execute o conjunto completo de testes no *commit* marcado (*tag*).
+
+
+>Assinar Lançamentos
+
+Para projetos sensíveis em termos de segurança:
+
+   * *Tags* assinadas com GPG
+   * *Checksums* para os ficheiros disponibilizados
+
+
+>Mantenha um Changelog.md:
+   
+   # Changelog
+   
+   ## [1.1.0] - 2025-01-15
+   
+   ### Added
+   - New feature X
+   
+   ### Fixed
+   - Bug in Y
+   
+   ## [1.0.0] - 2025-01-01
+   
+   Initial release.
+
+
+#####################################################################################
+SUMÁRIO
+   
+   * Os *releases* são a forma de o GitHub distribuir software com versões definidas
+   * Baseiam-se em *tags* do Git e incluem funcionalidades adicionais
+   * Contêm notas de lançamento, *assets* e metadados
+   * Utilizam versionamento semântico (MAJOR.MINOR.PATCH)
+   * Geram automaticamente notas a partir de *pull requests*
+   * Automatizam os *releases* através do GitHub Actions
+   * Identificam adequadamente as pré-versões (*pre-releases*)
+
+
+========================================================================================================================================================================================
