@@ -6364,3 +6364,1019 @@ SUMÁRIO
 * Utilize `apply` para manter o conteúdo guardado após a aplicação
 * Utilize `stash -p` para guardar alterações de forma interativa e parcial
 * Não deixe acumular elementos no `stash` — utilize-os ou efetue um *commit*
+
+
+========================================================================================================================================================================================
+GITHUB ISSUES
+
+O GitHub Issues é um sistema integrado de gestão de problemas. É o local onde as equipas reportam erros, solicitam funcionalidades, colocam questões e discutem ideias.
+
+
+#####################################################################################
+O QUE SÃO PROBLEMAS (ISSUES)?
+
+As *Issues* são discussões em formato de tópicos associadas a um repositório:
+   
+   * Relatos de erros
+   * Pedidos de funcionalidades
+   * Questões
+   * Tarefas
+   * Pedidos de documentação
+   * Qualquer tópico de discussão
+
+
+#####################################################################################
+CRIAR UM PROBLEMA
+
+>A partir da interface web
+   
+   1- Aceda ao repositório
+   2- Clique no separador "Issues"
+   3- Clique em "New issue"
+   4- Preencha o título e a descrição
+   5- Clique em "Submit new issue"
+
+>A partir da CLI do GitHub
+
+   # Criar de forma interativa
+   $ gh issue create
+   
+   # Criar com detalhes
+   $ gh issue create --title "Bug: Login fails" --body "Descrição aqui"
+   
+   # Criar a partir de um ficheiro
+   $ gh issue create --title "New feature" --body-file description.md
+
+
+#####################################################################################
+COMPONENTES DE ISSUES
+
+>Título
+
+Resumo claro e descritivo:
+
+✅ Bom:
+
+   * "Falha no início de sessão com caracteres especiais na palavra-passe"
+   * "Adicionar suporte para modo escuro"
+   * "Documentação: Adicionar exemplos de API"
+
+❌ Mau:
+
+   * "Erro"
+   * "Não funciona"
+   * "Ajuda"
+
+>Descrição
+
+Utilize Markdown para a formatação:
+
+## Descrição
+Breve descrição da questão.
+
+   ## Passos para Reproduzir
+   1. Aceder à página de início de sessão
+   2. Introduzir nome de utilizador com @
+   3. Clicar em submeter
+   
+   ## Comportamento Esperado
+   Deveria iniciar sessão com sucesso.
+   
+   ## Comportamento Atual
+   Aparece uma mensagem de erro.
+   
+   ## Ambiente
+   - SO: macOS 14.0
+   - Navegador: Chrome 120
+   - Versão: 2.1.0
+   
+   ## Capturas de Ecrã
+   ![captura de ecrã](url)
+
+>Etiquetas
+
+Categorizar questões:
+
+   Etiqueta	         | Objetivo
+   ----------------------------------------------------------
+   bug	            | Algo não está a funcionar
+   feature	         | Pedido de nova funcionalidade
+   enhancement	      | Melhoria numa funcionalidade existente
+   documentation	   | Apenas documentação
+   good first issue	| Ideal para novos colaboradores
+   help wanted	      | Requer atenção adicional
+   duplicate	      | Já existe
+   wontfix	         | Não será resolvido
+   priority: high	   | Urgente
+
+
+>Responsáveis
+
+Quem é responsável pela questão.
+
+
+>Milestones
+
+Agrupar questões para uma versão ou *sprint*.
+
+
+>Projetos
+
+Adicionar a um quadro de projeto (gestão ao estilo Kanban).
+
+
+#####################################################################################
+MODELOS DE PROBLEMAS
+
+>Criar Modelos
+
+Crie o ficheiro `.github/ISSUE_TEMPLATE/bug_report.md`:
+
+   ---
+   name: Relatório de Erro
+   about: Reportar um erro
+   title: 'Erro: '
+   labels: bug
+   assignees: ''
+   ---
+   
+   ## Descrição
+   <!-- Descrição clara do erro -->
+   
+   ## Passos para Reproduzir
+   1.
+   2.
+   3.
+   
+   ## Comportamento Esperado
+   <!-- O que deveria acontecer -->
+   
+   ## Comportamento Atual
+   <!-- O que acontece realmente -->
+   
+   ## Ambiente
+   - Sistema Operativo:
+   - Navegador:
+   - Versão:
+   
+   ## Capturas de Ecrã
+   <!-- Se aplicável -->
+   
+   ## Contexto Adicional
+   <!-- Qualquer outra informação -->
+
+
+>Configuração do Modelo
+
+Crie o ficheiro `.github/ISSUE_TEMPLATE/config.yml`:
+   
+   blank_issues_enabled: false
+   contact_links:
+     - name: Community Support
+       url: https://discussions.example.com
+       about: Ask questions here
+
+
+#####################################################################################
+TRABALHAR COM PROBLEMAS
+
+>Comentar
+
+   * Mencionar pessoas: @nome_de_utilizador
+   * Referenciar outros problemas: #123
+   * Referenciar PRs: #456
+   * Utilizar formatação Markdown
+
+
+>Ligar problemas e PRs
+
+Na descrição do PR:
+
+   Corrige #123
+   Fecha #456
+   Resolve #789
+
+Quando o PR é fundido, estes problemas são fechados automaticamente.
+
+
+>Referências entre repositórios
+
+   owner/repo#123
+
+
+>Reações
+
+Reagir a problemas/comentários com:
+
+   👍 👎 ❤️ 🎉 😕 🚀 👀
+
+Melhor do que comentários do tipo "+1"!
+
+
+#####################################################################################
+GESTÃO DE PROBLEMAS 
+
+>Pesquisar
+
+   is:issue is:open label:bug
+   is:issue author:username
+   is:issue assignee:me
+   is:issue milestone:"v2.0"
+   is:issue created:>2025-01-01
+   is:issue updated:>2025-01-01
+   is:issue no:assignee
+   is:issue no:label
+
+>Filtrar
+
+Utilize a barra de filtros:
+
+   * is:open / is:closed
+   * label:bug
+   * author:username
+   * assignee:username
+   * milestone:"Sprint 1"
+
+>Ordenar
+
+Ordenar por:
+
+   * Mais recentes / Mais antigos
+   * Com mais comentários
+   * Atualizados recentemente
+   * Melhor correspondência (na pesquisa)
+
+
+#####################################################################################
+FECHAR PROBLEMAS
+
+>Através da interface web
+
+Clique no botão "Fechar issue".
+
+
+>Através de um commit/PR
+
+   % git commit -m "Corrigir erro no início de sessão
+
+   Resolve a #123"
+
+
+>Através da CLI
+
+   $ gh issue close 123
+   $ gh issue close 123 --comment "Corrigido na v2.1"
+
+
+>Reabrir
+
+Clique em "Reabrir issue" se esta tiver sido fechada por engano.
+
+
+#####################################################################################
+BOAS PRÁTICAS PARA A GESTÃO DE PROBLEMAS
+
+>Para quem reporta
+
+   * Pesquise primeiro: Verifique se o problema já existe
+   * Utilize modelos: Preencha-os na totalidade
+   * Seja específico: Indique passos exatos, versões e ambiente
+   * Forneça exemplos: Código, capturas de ecrã, registos (*logs*)
+   * Um problema por tópico: Não misture assuntos não relacionados
+
+>Para quem faz a manutenção
+
+   * Responda prontamente: Mesmo que seja apenas para confirmar a receção
+   * Aplique etiquetas de forma consistente: Utilize etiquetas padrão
+   * Assinale duplicados: Faça referência a problemas relacionados
+   * Seja acolhedor: Incentive as contribuições
+   * Feche problemas inativos: Mantenha a lista num tamanho gerível
+
+
+#####################################################################################
+AUTOMATIZAÇÃO
+
+>GitHub Actions
+
+Atribuição automática de etiquetas a *issues*:
+
+   # .github/workflows/labeler.yml
+   name: Atribuição de etiquetas a issues
+   on:
+   issues:
+   types: [opened]
+   jobs:
+   label:
+   runs-on: ubuntu-latest
+   steps:
+   - uses: actions/labeler@v4
+
+>Bots
+
+   * Bot para *issues* inativas (*Stale bot*): Fecha *issues* inativas
+   * Bot para novos colaboradores (*First-timers bot*): Dá as boas-vindas a novos colaboradores
+   * Atribuição automática (*Auto-assign*): Atribui com base nos ficheiros alterados
+
+
+#####################################################################################
+SUMÁRIO
+   
+   * As *issues* permitem acompanhar erros, funcionalidades e discussões
+   * Escreva títulos claros e descrições detalhadas
+   * Utilize etiquetas, responsáveis ​​e marcos (*milestones*)
+   * Crie modelos para garantir consistência
+   * Associe *issues* a *pull requests* (PRs) através de palavras-chave
+   * Pesquise e filtre para encontrar *issues*
+   * Responda prontamente e seja acolhedor
+
+
+========================================================================================================================================================================================
+GITHUB PROJECTS
+
+O GitHub Projects fornece gestão de projetos no estilo Kanban diretamente no seu repositório. Ajuda as equipas a planear, acompanhar e gerir o trabalho visualmente.
+
+#####################################################################################
+O QUE É O GITHUB PROJECTS?
+
+Os Projects são quadros flexíveis para organizar *issues* e *pull requests*:
+
+   ┌─────────────┬─────────────┬─────────────┬─────────────┐
+   │   To Do     │ In Progress │  In Review  │    Done     │
+   ├─────────────┼─────────────┼─────────────┼─────────────┤
+   │ Issue #1    │ Issue #3    │ PR #5       │ Issue #2    │
+   │ Issue #4    │ PR #6       │             │ PR #4       │
+   │ Issue #7    │             │             │             │
+   └─────────────┴─────────────┴─────────────┴─────────────┘
+
+
+#####################################################################################
+CRIAR UM PROJETO
+
+>Projeto de Repositório
+
+   1. Aceda ao repositório
+   2. Clique no separador "Projects"
+   3. Clique em "New project"
+   4. Escolha um modelo ou comece do zero
+   5. Dê um nome ao seu projeto
+
+>Projeto de Organização
+
+   1. Aceda à página da organização
+   2. Clique no separador "Projects"
+   3. Crie um projeto que abranja vários repositórios
+
+
+#####################################################################################
+MODELOS DE PROJETO
+
+O GitHub disponibiliza modelos:
+
+   Modelo	      | Descrição
+   ---------------------------------------------------
+   Quadro	      | Colunas Kanban clássicas
+   Tabela	      | Visualização tipo folha de cálculo
+   Roteiro	      | Visualização em cronologia
+   Personalizado	| Começar do zero
+
+
+#####################################################################################
+QUADRO
+
+Kanban clássico com colunas:
+
+>Colunas predefinidas
+
+   * A fazer: Por iniciar
+   * Em curso: Em execução
+   * Concluído: Finalizado
+
+>Adicionar colunas personalizadas
+
+Clique em "+ Adicionar coluna":
+
+   * Backlog
+   * Em revisão
+   * Bloqueado
+   * Testes de QA
+
+>Mover itens
+
+Arraste e largue entre colunas, ou:
+
+   * Clique no item → Alterar estado
+   * Automatize com fluxos de trabalho
+
+
+#####################################################################################
+TABELA
+
+Formato de folha de cálculo para acompanhamento detalhado:
+
+   ┌────────────┬────────┬──────────┬────────────┬─────────┐
+   │ Title      │ Status │ Assignee │ Priority   │ Due     │
+   ├────────────┼────────┼──────────┼────────────┼─────────┤
+   │ Issue #1   │ Todo   │ @alice   │ High       │ Jan 15  │
+   │ Issue #2   │ Done   │ @bob     │ Medium     │ Jan 10  │
+   │ PR #3      │ Review │ @carol   │ High       │ Jan 12  │
+   └────────────┴────────┴──────────┴────────────┴─────────┘
+
+>Campos Personalizados
+
+Adicionar campos personalizados:
+
+   * Texto: Notas, ligações
+   * Número: Pontos de história, estimativas
+   * Data: Datas limite, sprints
+   * Seleção única: Prioridade, tipo
+   * Iteração: Acompanhamento de sprints
+
+
+#####################################################################################
+ROADMAP
+
+Linha do tempo para planeamento:
+
+   January                February               March
+   ├────────────────────┼────────────────────┼────────────────────┤
+   │ ████████ Feature A  │                    │                    │
+   │                    │ ████████████ Feature B                   │
+   │        ████ Bug Fix                     │                    │
+   │                    │              █████████████ Feature C     │
+
+Utilizar para:
+
+   * Planeamento de lançamentos
+   * Planeamento de sprints
+   * Acompanhamento de marcos
+
+#####################################################################################
+ADICIONAR ITENS
+
+>Adicionar Issues/PRs existentes
+
+   1. Clique em "+ Adicionar item"
+   2. Pesquise a issue ou o PR
+   3. Selecione para adicionar
+
+   Ou arraste a partir da lista de issues.
+
+>Criar itens de rascunho
+
+Ideias rápidas antes de criar issues formais:
+
+   1. Clique em "+ Adicionar item"
+   2. Escreva a descrição
+   3. Adicione como rascunho
+
+Converter numa issue mais tarde:
+
+   * Clique no item → "Converter em issue"
+
+>Adição em massa
+
+   # Via CLI
+   $ gh project item-add 1 --owner org --url https://github.com/org/repo/issues/123
+
+#####################################################################################
+AUTOMATIZAÇÃO
+
+>Fluxos de Trabalho Integrados
+
+Projetos → Definições → Fluxos de Trabalho:
+
+   Gatilho	                     | Ação
+   -----------------------------------------------------------------------
+   Item adicionado	            | Definir estado como "A fazer"
+   Item reaberto	               | Definir estado como "A fazer"
+   Item fechado	               | Definir estado como "Concluído"
+   PR integrado (merged)	      | Definir estado como "Concluído"
+   Revisão de código aprovada	   | Definir estado como "Revisão Concluída"
+
+>Automatização Personalizada
+
+Utilize o GitHub Actions:
+
+   # Adicionar automaticamente novas issues ao projeto
+   # Auto-add new issues to project
+   name: Add to Project
+   on:
+     issues:
+       types: [opened]
+   
+   jobs:
+     add-to-project:
+       runs-on: ubuntu-latest
+       steps:
+         - uses: actions/add-to-project@v0.5.0
+           with:
+             project-url: https://github.com/orgs/my-org/projects/1
+             github-token: ${{ secrets.PROJECT_TOKEN }}
+
+#####################################################################################
+FILTRAR E ORDENAR
+
+>Sintaxe de Filtros
+
+   status:Todo
+   assignee:@me
+   label:bug
+   no:assignee
+   is:open
+   is:issue
+   is:pr
+   milestone:"v2.0"
+
+>Guardar Vistas
+
+Crie vistas guardadas para filtros utilizados frequentemente:
+
+   1. Aplique os filtros
+   2. Clique em "Guardar"
+   3. Dê um nome à vista
+
+Exemplos:
+
+   * "Os Meus Itens": assignee:@me
+   * "Prioridade Alta": priority:High
+   * "Apenas Erros": label:bug
+
+
+#####################################################################################
+INSIGHTS
+
+Acompanhar métricas do projeto:
+
+   * Itens por estado
+   * Itens por responsável
+   * Gráficos de *burndown*
+   * Acompanhamento da velocidade
+
+Aceda através do separador "Insights".
+
+
+#####################################################################################
+BOAS PRÁTICAS
+
+>Mantenha Atualizado
+
+   * Mova os itens quando o estado mudar
+   * Evite a acumulação excessiva em "Em Curso"
+   * Arquive os itens concluídos
+
+>Utilize Campos Consistentes
+
+Defina convenções para a equipa:
+
+   * O que significa "Em Curso"
+   * Quando mover para "Revisão"
+   * Campos obrigatórios
+
+>Limite o WIP
+
+Limite o trabalho em curso:
+
+   * Máximo de 3 a 5 itens por pessoa
+   * Evita a sobrecarga
+   * Melhora a concentração
+
+>Refinamento Regular
+
+   * Revisão semanal do *backlog*
+   * Arquive itens obsoletos
+   * Atualize as prioridades
+
+#####################################################################################
+COMANDOS CLI
+
+   # Listar projetos
+   $ gh project list
+   
+   # Ver projeto
+   $ gh project view 1
+   
+   # Adicionar item
+   $ gh project item-add 1 --owner org --url issue-url
+   
+   # Atualizar item
+   $ gh project item-edit --id ITEM_ID --field-id FIELD_ID --value "Done"
+
+
+#####################################################################################
+INTEGRAÇÃO COM OUTRAS FERRAMENTAS
+
+>GitHub CLI
+
+Gestão completa de projetos a partir da linha de comandos.
+
+>API
+
+API GraphQL para integrações personalizadas:
+   
+   query {
+     organization(login: "my-org") {
+       projectV2(number: 1) {
+         items(first: 10) {
+           nodes {
+             content {
+               ... on Issue {
+                 title
+               }
+             }
+           }
+         }
+       }
+     }
+   }
+
+>Ferramentas de terceiros
+
+   * Sincronização com o Jira
+   * Integração com o Slack
+   * Automatização com o Zapier
+
+
+#####################################################################################
+SUMÁRIO
+   
+   * Projetos proporcionam uma gestão no estilo Kanban
+   * Visualizações de quadro, tabela e guião disponíveis
+   * Adicione campos personalizados ao seu fluxo de trabalho
+   * Utilize a automação para atualizações de estado
+   * Filtrar e guardar visualizações
+   * Acompanhe o progresso com insights
+   * Mantenha os painéis atualizados e arrumados
+
+========================================================================================================================================================================================
+GITHUB ACTIONS
+
+O GitHub Actions automatiza fluxos de trabalho diretamente no seu repositório. Crie, teste e implemente código; responda a eventos; automatize tarefas repetitivas — tudo no GitHub.
+
+#####################################################################################
+O QUE SÃO GITHUB ACTIONS?
+
+As ações são fluxos de trabalho automatizados desencadeados por eventos:
+
+   Event (push, PR, schedule, etc.)
+           ↓
+       Workflow runs
+           ↓
+       Jobs execute
+           ↓
+       Steps run commands
+
+
+#####################################################################################
+CONCEITOS CHAVE
+
+>Fluxos de trabalho (Workflows)
+
+Um processo automatizado e configurável:
+
+   * Definido em .github/workflows/*.yml
+   * Acionado por eventos
+   * Contém uma ou mais tarefas (jobs)
+
+>Eventos
+
+O que aciona um fluxo de trabalho:
+
+   * `push`: Código enviado (push)
+   * `pull_request`: Pedido de integração (PR) aberto/atualizado
+   * `schedule`: Agendamento (cron)
+   * `workflow_dispatch`: Acionamento manual
+   * `issues`: Problema (issue) criado/atualizado
+   * Muitos outros...
+
+>Tarefas (Jobs)
+
+Um conjunto de passos que são executados no mesmo executor (runner):
+
+   * As tarefas são executadas em paralelo, por predefinição
+   * É possível definir dependências entre tarefas
+
+>Passos (Steps)
+
+Tarefas individuais dentro de um *job*:
+
+   * Executar comandos
+   * Utilizar ações (unidades reutilizáveis)
+
+>Ações (Actions)
+
+Unidades de código reutilizáveis:
+
+   * Oficiais: actions/checkout, actions/setup-node
+   * Da comunidade: Milhares disponíveis
+   * Personalizadas: Crie as suas próprias
+
+
+#####################################################################################
+O SEU PRIMEIRO WORKFLOW
+
+Crie `.github/workflows/ci.yml`:
+
+   name: CI
+   
+   on:
+     push:
+       branches: [main]
+     pull_request:
+       branches: [main]
+   
+   jobs:
+     build:
+       runs-on: ubuntu-latest
+   
+       steps:
+         - name: Checkout code
+           uses: actions/checkout@v4
+   
+         - name: Setup Node.js
+           uses: actions/setup-node@v4
+           with:
+             node-version: '20'
+   
+         - name: Install dependencies
+           run: npm ci
+   
+         - name: Run tests
+           run: npm test
+   
+         - name: Build
+           run: npm run build
+
+
+#####################################################################################
+SINTAXE DO WORKFLOW
+
+>Triggers (on):
+
+   # Push para branches específicos
+   on:
+     push:
+       branches: [main, develop]
+   
+   # Pull requests
+   on:
+     pull_request:
+       branches: [main]
+   
+   # Scheduled (cron)
+   on:
+     schedule:
+       - cron: '0 0 * * *'  # Daily at midnight
+   
+   # Gatilho manual
+   on:
+     workflow_dispatch:
+   
+   # Multipleos eventos
+   on:
+     push:
+       branches: [main]
+     pull_request:
+     schedule:
+       - cron: '0 0 * * 0'  # Weekly
+
+>Jobs:
+
+   jobs:
+     # Job ID (qualquer nome)
+     build:
+       runs-on: ubuntu-latest
+       steps:
+         - run: echo "Building..."
+   
+     test:
+       runs-on: ubuntu-latest
+       needs: build  # Esperar que a build complete
+       steps:
+         - run: echo "Testing..."
+   
+     deploy:
+       runs-on: ubuntu-latest
+       needs: [build, test]  # Esperar por ambos
+       steps:
+         - run: echo "Deploying..."
+
+>Steps:
+   
+   steps:
+     # Correr comando na shell
+     - run: npm install
+   
+     # Usar uma ação
+     - uses: actions/checkout@v4
+   
+     # Step com nome, ações e inputs
+     - name: Setup Node
+       uses: actions/setup-node@v4
+       with:
+         node-version: '20'
+   
+     # Comando multi-linha
+     - name: Run script
+       run: |
+         echo "Line 1"
+         echo "Line 2"
+         npm test
+
+#####################################################################################
+AÇÕES COMUNS
+
+>Actions/checkout
+
+Clona o repositório:
+
+   - uses: actions/checkout@v4
+     with:
+       fetch-depth: 0  # Full history (for tags, etc.)
+
+>Actions/setup-node
+
+Prepara o Node.js:
+   
+   - uses: actions/setup-node@v4
+     with:
+       node-version: '20'
+       cache: 'npm'  # Cache dependencies
+
+>Actions/cache
+
+Guarda dependências em cache:
+
+   - uses: actions/cache@v4
+     with:
+       path: ~/.npm
+       key: npm-${{ hashFiles('package-lock.json') }}
+
+>Actions/upload-artifact
+
+Guarda ficheirs entre jobs:
+
+   - uses: actions/upload-artifact@v4
+     with:
+       name: build
+       path: dist/
+
+#####################################################################################
+VARIÁVEIS DO AMBIENTE
+
+   env:
+     # Nível do workflow
+     NODE_ENV: production
+   
+   jobs:
+     build:
+       env:
+         # Nível dos jobs
+         CI: true
+   
+       steps:
+         - name: Build
+           env:
+             # Nível dos steps
+             API_URL: ${{ secrets.API_URL }}
+           run: npm run build
+
+
+#####################################################################################
+SEGREDOS
+
+Armazena dados sensíveis:
+
+   1. Aceda a Definições → Segredos e variáveis ​​→ Actions
+   2. Adicionar segredo
+   3. Utilizar no fluxo de trabalho:
+
+   steps:
+     - name: Deploy
+       env:
+         API_KEY: ${{ secrets.API_KEY }}
+       run: ./deploy.sh
+
+
+#####################################################################################
+BUILDS EM MATRIZ
+
+Testam em várias versões:
+
+   jobs:
+     test:
+       strategy:
+         matrix:
+           node: [18, 20, 22]
+           os: [ubuntu-latest, windows-latest]
+   
+       runs-on: ${{ matrix.os }}
+   
+       steps:
+         - uses: actions/checkout@v4
+         - uses: actions/setup-node@v4
+           with:
+             node-version: ${{ matrix.node }}
+         - run: npm test
+
+Este exemplo cria 6 jobs (3 versões de Node × 2 Sistemas Operativos).
+
+
+#####################################################################################
+EXECUÇÃO CONDICIONAL
+
+   steps:
+     # Apenas no push (not PR)
+     - run: ./deploy.sh
+       if: github.event_name == 'push'
+   
+     # Apenas no main branch
+     - run: ./release.sh
+       if: github.ref == 'refs/heads/main'
+   
+     # Apenas se os passos anteriores foram bem-sucedidos
+     - run: ./notify-success.sh
+       if: success()
+   
+     # Apenas se os passos anteriores falharem
+     - run: ./notify-failure.sh
+       if: failure()
+   
+     # Correr sempre
+     - run: ./cleanup.sh
+       if: always()
+
+
+#####################################################################################
+EXEMPLOS DE WORKFLOW COMUNS
+
+>CI Pipeline
+
+   name: CI
+   on: [push, pull_request]
+   
+   jobs:
+     lint:
+       runs-on: ubuntu-latest
+       steps:
+         - uses: actions/checkout@v4
+         - uses: actions/setup-node@v4
+         - run: npm ci
+         - run: npm run lint
+   
+     test:
+       runs-on: ubuntu-latest
+       steps:
+         - uses: actions/checkout@v4
+         - uses: actions/setup-node@v4
+         - run: npm ci
+         - run: npm test
+   
+     build:
+       needs: [lint, test]
+       runs-on: ubuntu-latest
+       steps:
+         - uses: actions/checkout@v4
+         - uses: actions/setup-node@v4
+         - run: npm ci
+         - run: npm run build
+
+>Fazer Deploy automaticamente ao fazer Release
+
+   name: Deploy
+   on:
+     release:
+       types: [published]
+   
+   jobs:
+     deploy:
+       runs-on: ubuntu-latest
+       steps:
+         - uses: actions/checkout@v4
+         - run: npm ci
+         - run: npm run build
+         - run: ./deploy.sh
+           env:
+             DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+
+#####################################################################################
+VISUALIZAR WORKFLOWS
+
+   1. Aceda ao separador "Actions"
+   2. Selecione o fluxo de trabalho
+   3. Clique na execução para ver os detalhes
+   4. Consulte os registos de cada passo
+
+
+#####################################################################################
+SUMÁRIO
+
+   * As Actions automatizam fluxos de trabalho no seu repositório
+   * Os fluxos de trabalho são definidos em ficheiros YAML
+   * São acionados por eventos (push, PR, agendamento, etc.)
+   * Os jobs contêm passos que executam comandos ou ações
+   * Utilize compilações em matriz (matrix builds) para testes multiplataforma
+   * Armazene dados sensíveis em segredos (secrets)
+   * Consulte as execuções no separador Actions
+
+
+
